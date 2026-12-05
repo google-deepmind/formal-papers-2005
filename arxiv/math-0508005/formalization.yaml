@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-math_0508005"
+  description: "Lean 4 formalization of \"Strongly right alternative rings and Bol loops\" (arXiv:math/0508005)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Strongly right alternative rings and Bol loops"
+    authors:
+      - "Michael Kinyon"
+      - "Kenneth Kunen"
+      - "J. D. Phillips"
+    id: "https://arxiv.org/abs/math/0508005"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2005
+    url: "https://arxiv.org/abs/math/0508005"
+    source_category: "arxiv"
+    arxiv: "math/0508005"
+    arxiv_version: "v2"
+    submitted_date: "2025-09-08"
+    updated_date: "2025-09-10"
+    note: "source_tarball_sha256=972c32ae059523b8b139feffa57f2379b0a106a4b787c3dcce5e7e602d22437e"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"
