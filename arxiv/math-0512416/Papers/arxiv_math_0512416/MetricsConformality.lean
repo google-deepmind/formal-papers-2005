@@ -28,21 +28,24 @@ Invariants* (`arXiv:math/0512416`) in Lean under standard Lean axioms:
 2. **Conformal properties of Möbius maps (§5.2, Proposition 5.1)**: Jacobian
    `moebiusDerivVec` and quadratic covariance, together with sharp `SL(2, ℝ)`-conformality
    characterizations (`IsConformalSqAt`, `IsSL2ConformalSq`) for `ephDistSq`, `parabolicDistSq`,
-   `lengthFromCenterSq`, and `lengthFromFocusSq`.
+   `lengthFromCenterSq`, and (in the real-domain regime `σ * σ_r ≠ 1`) `lengthFromFocusSq` (see
+   `ArcLengthPerpendicularity` for `IsSL2RealFocalConformal` and the complex-valued `σ * σ_r = 1`
+   extension `isSL2ComplexFocalConformal_of_mul_eq_one`).
 
 ## Main declarations
 
 - `Papers.arxiv_math_0512416.cycleRadiusSq`, `Papers.arxiv_math_0512416.cycleDiameterSq`,
   `Papers.arxiv_math_0512416.ephDistSq`, `Papers.arxiv_math_0512416.parabolicDistSq`,
   `Papers.arxiv_math_0512416.variational_ephDistSq`,
-  `Papers.arxiv_math_0512416.lengthFromCenterSq`, `Papers.arxiv_math_0512416.lengthFromFocusSq`.
+  `Papers.arxiv_math_0512416.lengthFromCenterSq`, `Papers.arxiv_math_0512416.focalRad`,
+  `Papers.arxiv_math_0512416.lengthFromFocusSq`.
 - `Papers.arxiv_math_0512416.moebiusDerivVec`, `Papers.arxiv_math_0512416.IsConformalSqAt`,
   `Papers.arxiv_math_0512416.IsSL2ConformalSq`,
   `Papers.arxiv_math_0512416.isSL2ConformalSq_ephDistSq_iff`,
   `Papers.arxiv_math_0512416.isSL2ConformalSq_parabolicDistSq_iff`,
   `Papers.arxiv_math_0512416.isSL2ConformalSq_lengthFromCenterSq_iff`,
   `Papers.arxiv_math_0512416.isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_neg_one`,
-  `Papers.arxiv_math_0512416.isSL2ConformalSq_lengthFromFocusSq_iff`.
+  `Papers.arxiv_math_0512416.isSL2ConformalSq_lengthFromFocusSq_iff` (`σ * σ_r ≠ 1`).
 
 ## Source correspondence
 
@@ -51,11 +54,11 @@ Invariants* (`arXiv:math/0512416`) in Lean under standard Lean axioms:
 ## Formalization notes
 
 See `README.md#formalization-notes` for documented discrepancies and Lean counterexamples:
-`errata_lemma5_10_proof_m_counterexample`, `errata_rem5_11_3_counterexample`, and
-`errata_prop5_13_2_counterexample`.
+`errata_cor5_1_counterexample`, `errata_lemma5_10_proof_m_counterexample`,
+`errata_rem5_11_3_counterexample`, and `errata_prop5_13_2_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
@@ -63,14 +66,14 @@ namespace Papers.arxiv_math_0512416
 
 section DistancesAndLengths
 
-/-- Squared `σ_c`-radius `det(C^s_{σ_c}) / k²` of a cycle `c = (k, l, n, m)`. -/
+/-- Squared `σ_c`-radius `det(C^s_{σ_c}) / k²` (Definition 5.1, Eq. (5.1)). -/
 def cycleRadiusSq {K : Type*} [Field K] (σ_c s : K) (c : CycleCoeffs K) : K :=
   cycleDet σ_c s c / c.k ^ 2
 
 theorem cycleRadiusSq_def {K : Type*} [Field K] (σ_c s : K) (c : CycleCoeffs K) :
-    cycleRadiusSq σ_c s c = cycleDet σ_c s c / c.k ^ 2 := rfl
+    cycleRadiusSq σ_c s c = cycleDet σ_c s c / c.k ^ 2 := by rfl
 
-/-- Explicit rational formula `(l² - σ_c n² - m k) / k²` for `cycleRadiusSq` when `s² = 1`. -/
+/-- Explicit formula `(l² - σ_c n² - m k) / k²` for `cycleRadiusSq` (Definition 5.1, Eq. (5.1)). -/
 theorem cycleRadiusSq_eq {K : Type*} [Field K] (σ_c : K) {s : K} (hs : s ^ 2 = 1)
     (c : CycleCoeffs K) :
     cycleRadiusSq σ_c s c = (c.l ^ 2 - σ_c * c.n ^ 2 - c.m * c.k) / c.k ^ 2 := by
@@ -93,19 +96,20 @@ def cycleDiameterSq {K : Type*} [Field K] (σ_c s : K) (c : CycleCoeffs K) : K :
   4 * cycleRadiusSq σ_c s c
 
 theorem cycleDiameterSq_def {K : Type*} [Field K] (σ_c s : K) (c : CycleCoeffs K) :
-    cycleDiameterSq σ_c s c = 4 * cycleRadiusSq σ_c s c := rfl
+    cycleDiameterSq σ_c s c = 4 * cycleRadiusSq σ_c s c := by rfl
 
 @[simp]
 theorem cycleDiameterSq_smul {K : Type*} [Field K] (σ_c s : K) {r : K} (hr : r ≠ 0)
     (c : CycleCoeffs K) : cycleDiameterSq σ_c s (r • c) = cycleDiameterSq σ_c s c := by
   rw [cycleDiameterSq_def, cycleDiameterSq_def, cycleRadiusSq_smul σ_c s hr]
 
-/-- For a `det`-normalized cycle (`det(C^s_{σ_c}) = 1`), the squared `σ_c`-radius is `1 / k²`. -/
+/-- For `det`-normalized cycles (`det = 1`, Lemma 5.1), squared `σ_c`-radius is `1 / k²`. -/
 theorem cycleRadiusSq_of_isDetNormalized {K : Type*} [Field K] {σ_c s : K} {c : CycleCoeffs K}
     (h : IsDetNormalized σ_c s c) : cycleRadiusSq σ_c s c = 1 / c.k ^ 2 := by
   change cycleDet σ_c s c = 1 at h; rw [cycleRadiusSq_def, h]
 
-/-- Elliptic and hyperbolic geometric meaning of `cycleRadiusSq`. -/
+/-- Elliptic and hyperbolic geometric meaning of `cycleRadiusSq` (Definition 5.1,
+Eq. (5.1)). -/
 theorem cycleQuadric_eph_radiusSq (c : CycleCoeffs ℝ) (hk : c.k ≠ 0) {s : ℝ} (hs : s ^ 2 = 1)
     (p : ℝ × ℝ) :
     (cycleQuadric (-1 : ℝ) c p = 0 ↔
@@ -153,17 +157,15 @@ theorem cycleRadiusSq_eq_neg_four_focalLength_mul_focus_snd {K : Type*} [Field K
   rw [cycleRadiusSq_eq σ_c hs c, focalLength_def, cycleFocus_snd]
   field_simp [NeZero.ne (2 : K), hk, hn]; ring
 
-@[simp]
-theorem cycleRadiusSq_zeroRadiusCycle {K : Type*} [Field K] (σ : K) {s : K} (hs : s ^ 2 = 1)
-    (p : K × K) : cycleRadiusSq σ s (zeroRadiusCycle σ p) = 0 := by
+@[simp] theorem cycleRadiusSq_zeroRadiusCycle {K : Type*} [Field K] (σ : K) {s : K}
+    (hs : s ^ 2 = 1) (p : K × K) : cycleRadiusSq σ s (zeroRadiusCycle σ p) = 0 := by
   rw [cycleRadiusSq_def, cycleDet_zeroRadiusCycle σ hs p, zero_div]
 
-@[simp]
-theorem cycleDiameterSq_zeroRadiusCycle {K : Type*} [Field K] (σ : K) {s : K} (hs : s ^ 2 = 1)
-    (p : K × K) : cycleDiameterSq σ s (zeroRadiusCycle σ p) = 0 := by
+@[simp] theorem cycleDiameterSq_zeroRadiusCycle {K : Type*} [Field K] (σ : K) {s : K}
+    (hs : s ^ 2 = 1) (p : K × K) : cycleDiameterSq σ s (zeroRadiusCycle σ p) = 0 := by
   rw [cycleDiameterSq_def, cycleRadiusSq_zeroRadiusCycle σ hs p, mul_zero]
 
-/-- Squared variational `(σ, σ_c)`-distance between `y = (u, v)` and `y' = (u', v')`. -/
+/-- Squared variational `(σ, σ_c)`-distance (Definition 5.2, Eq. (5.2)). -/
 noncomputable def ephDistSq (σ σ_c : ℝ) (y y' : ℝ × ℝ) : ℝ :=
   ((σ_c * ((y.1 - y'.1) ^ 2 - σ * (y.2 - y'.2) ^ 2) + 4 * (1 - σ * σ_c) * y.2 * y'.2) /
       ((y.1 - y'.1) ^ 2 * σ_c - (y.2 - y'.2) ^ 2)) *
@@ -173,19 +175,19 @@ theorem ephDistSq_def (σ σ_c : ℝ) (y y' : ℝ × ℝ) :
     ephDistSq σ σ_c y y' =
       ((σ_c * ((y.1 - y'.1) ^ 2 - σ * (y.2 - y'.2) ^ 2) + 4 * (1 - σ * σ_c) * y.2 * y'.2) /
           ((y.1 - y'.1) ^ 2 * σ_c - (y.2 - y'.2) ^ 2)) *
-        ((y.1 - y'.1) ^ 2 - σ * (y.2 - y'.2) ^ 2) := rfl
+        ((y.1 - y'.1) ^ 2 - σ * (y.2 - y'.2) ^ 2) := by rfl
 
-/-- Squared variational distance `(u - u')²` in the parabolic point space (`σ = 0`). -/
+/-- Squared parabolic distance `(u - u')²` (Definition 5.2, Eq. (5.3)). -/
 def parabolicDistSq (y y' : ℝ × ℝ) : ℝ := (y.1 - y'.1) ^ 2
 
-@[simp] theorem parabolicDistSq_def (y y' : ℝ × ℝ) : parabolicDistSq y y' = (y.1 - y'.1) ^ 2 := rfl
+@[simp] theorem parabolicDistSq_def (y y' : ℝ × ℝ) : parabolicDistSq y y' = (y.1 - y'.1) ^ 2 := by
+  rfl
 
 theorem ephDistSq_symm (σ σ_c : ℝ) (y y' : ℝ × ℝ) :
     ephDistSq σ σ_c y y' = ephDistSq σ σ_c y' y := by
   rw [ephDistSq_def, ephDistSq_def]; congr 1 <;> [congr 1 <;> ring; ring]
 
-theorem parabolicDistSq_symm (y y' : ℝ × ℝ) :
-    parabolicDistSq y y' = parabolicDistSq y' y := by
+theorem parabolicDistSq_symm (y y' : ℝ × ℝ) : parabolicDistSq y y' = parabolicDistSq y' y := by
   rw [parabolicDistSq_def, parabolicDistSq_def]; ring
 
 /-- Same-signature reduction (`σ * σ_c = 1`): `ephDistSq σ σ_c y y' = (u - u')² - σ (v - v')²`. -/
@@ -231,7 +233,7 @@ theorem ephDistSq_non_zero_limit_mixed (u v : ℝ) (hv : v ≠ 0) :
     rw [ephDistSq_def]; dsimp only
     field_simp [pow_ne_zero 2 (Set.mem_compl_singleton_iff.mp ht)]; ring
 
-/-- Failure of naive `σ = 0` substitution into `ephDistSq`. -/
+/-- Naive `σ = 0` substitution into `ephDistSq` fails (Remark 5.3(2), `parabolic1.tex:3037`). -/
 theorem ephDistSq_zero_sub_parabolicDistSq (σ_c : ℝ) (y y' : ℝ × ℝ)
     (hden : (y.1 - y'.1) ^ 2 * σ_c - (y.2 - y'.2) ^ 2 ≠ 0) :
     ephDistSq 0 σ_c y y' - parabolicDistSq y y' =
@@ -250,13 +252,13 @@ theorem pencilThroughTwo_def (σ : ℝ) (y y' : ℝ × ℝ) (l : ℝ) :
     pencilThroughTwo σ y y' l =
       let n := ((y.1 ^ 2 - σ * y.2 ^ 2) - (y'.1 ^ 2 - σ * y'.2 ^ 2) - 2 * l * (y.1 - y'.1)) /
           (2 * (y.2 - y'.2))
-      ⟨1, l, n, 2 * l * y.1 + 2 * n * y.2 - (y.1 ^ 2 - σ * y.2 ^ 2)⟩ := rfl
+      ⟨1, l, n, 2 * l * y.1 + 2 * n * y.2 - (y.1 ^ 2 - σ * y.2 ^ 2)⟩ := by rfl
 
 @[simp] theorem pencilThroughTwo_k (σ : ℝ) (y y' : ℝ × ℝ) (l : ℝ) :
-    (pencilThroughTwo σ y y' l).k = 1 := rfl
+    (pencilThroughTwo σ y y' l).k = 1 := by rfl
 
 @[simp] theorem pencilThroughTwo_l (σ : ℝ) (y y' : ℝ × ℝ) (l : ℝ) :
-    (pencilThroughTwo σ y y' l).l = l := rfl
+    (pencilThroughTwo σ y y' l).l = l := by rfl
 
 /-- Exact incidence and uniqueness of `pencilThroughTwo` when `y.2 ≠ y'.2`. -/
 theorem pencilThroughTwo_characterization (σ : ℝ) (y y' : ℝ × ℝ) (hv : y.2 ≠ y'.2) :
@@ -283,7 +285,7 @@ noncomputable def criticalPencilParam (σ σ_c : ℝ) (y y' : ℝ × ℝ) : ℝ 
 theorem criticalPencilParam_def (σ σ_c : ℝ) (y y' : ℝ × ℝ) :
     criticalPencilParam σ σ_c y y' =
       ((y'.1 + y.1) + (σ_c * σ - 1) * (y'.1 - y.1) * (y.2 ^ 2 - y'.2 ^ 2) /
-          ((y'.1 - y.1) ^ 2 * σ_c - (y.2 - y'.2) ^ 2)) / 2 := rfl
+          ((y'.1 - y.1) ^ 2 * σ_c - (y.2 - y'.2) ^ 2)) / 2 := by rfl
 
 theorem criticalPencilParam_of_mul_eq_one {σ σ_c : ℝ} (hσσ : σ * σ_c = 1) (y y' : ℝ × ℝ) :
     criticalPencilParam σ σ_c y y' = (y.1 + y'.1) / 2 := by
@@ -327,7 +329,7 @@ theorem cycleDiameterSq_pencilThroughTwo_eq (σ σ_c : ℝ) (y y' : ℝ × ℝ) 
   rw [div_self hden, div_self (pow_ne_zero 2 hsub), mul_one, one_mul, hl₀_eq] at h2
   rw [hn_eq] at h1; rw [h1, h2]; dsimp only [D, B]; ring
 
-/-- Genuine variational derivation of `ephDistSq` along `pencilThroughTwo`. -/
+/-- Variational derivation of `ephDistSq` (Lemma 5.2, Eq. (5.2), Eq. (5.4)). -/
 theorem variational_ephDistSq (σ σ_c : ℝ) (y y' : ℝ × ℝ) (hv : y.2 ≠ y'.2)
     (hden : (y'.1 - y.1) ^ 2 * σ_c - (y.2 - y'.2) ^ 2 ≠ 0) :
     let l₀ := criticalPencilParam σ σ_c y y'
@@ -343,8 +345,8 @@ theorem variational_ephDistSq (σ σ_c : ℝ) (y y' : ℝ × ℝ) (hv : y.2 ≠ 
   · have hd : HasDerivAt f (-2 * C * (l - l₀)) l := by
       rw [show f = fun x => ephDistSq σ σ_c y y' - C * (x - l₀) ^ 2 from funext hf_eq]
       have h1 : HasDerivAt (fun x : ℝ => x - l₀) 1 l := (hasDerivAt_id l).sub_const l₀
-      have h3 := (hasDerivAt_const l (ephDistSq σ σ_c y y')).sub ((h1.pow 2).const_mul C)
-      convert h3 using 1; ring
+      convert (hasDerivAt_const l (ephDistSq σ σ_c y y')).sub ((h1.pow 2).const_mul C) using 1
+      ring
     rw [hd.deriv, mul_eq_zero]
     exact ⟨fun h => sub_eq_zero.mp (h.resolve_left (mul_ne_zero (by norm_num) hC)),
       fun hl => Or.inr (sub_eq_zero.mpr hl)⟩
@@ -365,18 +367,15 @@ theorem variational_ephDistSq_horizontal (σ σ_c u u' v : ℝ) (hu : u ≠ u') 
     (∀ n : ℝ,
       deriv (fun x => cycleDiameterSq σ_c 1 (pencilH x)) n = 0 ↔ n = -v / σ_c) ∧
     cycleDiameterSq σ_c 1 (pencilH (-v / σ_c)) = ephDistSq σ σ_c (u, v) (u', v) := by
-  intro pencilH
-  have hsub : u - u' ≠ 0 := sub_ne_zero.mpr hu
+  intro pencilH; have hsub : u - u' ≠ 0 := sub_ne_zero.mpr hu
   have hf_eq : ∀ n : ℝ, cycleDiameterSq σ_c 1 (pencilH n) =
       ephDistSq σ σ_c (u, v) (u', v) - 4 * σ_c * (n - (-v / σ_c)) ^ 2 := fun n => by
-    rw [cycleDiameterSq_def, cycleRadiusSq_def, cycleDet_def, ephDistSq_def]
-    simp only [pencilH]
+    rw [cycleDiameterSq_def, cycleRadiusSq_def, cycleDet_def, ephDistSq_def]; simp only [pencilH]
     rw [show (u - u') ^ 2 * σ_c - (v - v) ^ 2 = (u - u') ^ 2 * σ_c by ring]
     field_simp [hsub, hσc]; ring
   refine ⟨fun c hk h1 h2 => ?_, fun n => ?_, by simp [hf_eq]⟩
   · rw [cycleQuadric_def, hk] at h1 h2
-    have hl : c.l = (u + u') / 2 :=
-      mul_left_cancel₀ (mul_ne_zero two_ne_zero hsub) (by linarith)
+    have hl : c.l = (u + u') / 2 := mul_left_cancel₀ (mul_ne_zero two_ne_zero hsub) (by linarith)
     ext <;> simp only [pencilH, hk, hl]; rw [hl] at h1; linarith
   · have hd : HasDerivAt (fun x => cycleDiameterSq σ_c 1 (pencilH x))
         (-8 * σ_c * (n - (-v / σ_c))) n := by
@@ -385,14 +384,13 @@ theorem variational_ephDistSq_horizontal (σ σ_c u u' v : ℝ) (hu : u ≠ u') 
         funext hf_eq]
       have h1 : HasDerivAt (fun x : ℝ => x - (-v / σ_c)) 1 n :=
         (hasDerivAt_id n).sub_const (-v / σ_c)
-      have h3 := (hasDerivAt_const n (ephDistSq σ σ_c (u, v) (u', v))).sub
-        ((h1.pow 2).const_mul (4 * σ_c))
-      convert h3 using 1; ring
+      convert (hasDerivAt_const n (ephDistSq σ σ_c (u, v) (u', v))).sub
+        ((h1.pow 2).const_mul (4 * σ_c)) using 1; ring
     rw [hd.deriv, mul_eq_zero]
     exact ⟨fun h => sub_eq_zero.mp (h.resolve_left (mul_ne_zero (by norm_num) hσc)),
       fun hn => Or.inr (sub_eq_zero.mpr hn)⟩
 
-/-- Parabolic boundary variational theorem (`σ = 0`, `y.2 ≠ y'.2`). -/
+/-- Parabolic boundary variational theorem (Lemma 5.2, Eq. (5.3)). -/
 theorem variational_parabolicDistSq (y y' : ℝ × ℝ) (hv : y.2 ≠ y'.2) :
     let l_p := (y.1 + y'.1) / 2
     (∀ l : ℝ,
@@ -404,24 +402,22 @@ theorem variational_parabolicDistSq (y y' : ℝ × ℝ) (hv : y.2 ≠ y'.2) :
       cycleDiameterSq 0 1 (pencilThroughTwo 0 y y' l) =
         parabolicDistSq y y' + 4 * (l - l_p) ^ 2 -
           4 * (pencilThroughTwo 0 y y' l).n * (y.2 + y'.2)) := by
-  intro l_p
-  have h2sub : 2 * (y.2 - y'.2) ≠ 0 := mul_ne_zero two_ne_zero (sub_ne_zero.mpr hv)
+  intro l_p; have h2sub : 2 * (y.2 - y'.2) ≠ 0 := mul_ne_zero two_ne_zero (sub_ne_zero.mpr hv)
   refine ⟨fun l => by simp [pencilThroughTwo_def]; congr 1; ring, fun hu l => ?_,
     fun σ_c => ?_, fun l => ?_⟩
   · simp only [pencilThroughTwo_def, l_p, div_eq_zero_iff, h2sub, or_false]
     rw [show (y.1 ^ 2 - 0 * y.2 ^ 2) - (y'.1 ^ 2 - 0 * y'.2 ^ 2) - 2 * l * (y.1 - y'.1) =
         (y.1 - y'.1) * (y.1 + y'.1 - 2 * l) by ring, mul_eq_zero]
-    simp only [sub_ne_zero.mpr hu, false_or]
-    exact ⟨fun h => by linarith, fun h => by linarith⟩
+    simp only [sub_ne_zero.mpr hu, false_or]; exact ⟨fun h => by linarith, fun h => by linarith⟩
   · rw [cycleDiameterSq_def, cycleRadiusSq_def, cycleDet_def, pencilThroughTwo_def,
-      parabolicDistSq_def]
-    simp only [l_p]; field_simp [h2sub]; ring
+      parabolicDistSq_def]; simp only [l_p]; field_simp [h2sub]; ring
   · rw [cycleDiameterSq_def, cycleRadiusSq_def, cycleDet_def, pencilThroughTwo_def,
-      parabolicDistSq_def]
-    dsimp only; simp only [l_p]; field_simp [h2sub]; ring
+      parabolicDistSq_def]; dsimp only; simp only [l_p]; field_simp [h2sub]; ring
 
-/-- For `k`-normalized cycles `c` and `c'` (`c.k = 1`, `c'.k = 1`) and `s² = 1`, the scalar cycle
-inner product equals the `σ_c`-squared centre separation minus both squared `σ_c`-radii. -/
+/-- For `k = 1` cycles and `s² = 1` (Corollary 5.1, `parabolic1.tex:3010`), the scalar part `Re`
+of the inner product equals the `σ_c`-squared centre separation minus both squared `σ_c`-radii
+(see `errata_cor5_1_counterexample` for the nonzero `e₀₁` bivector part of `cycleInner` and the
+`s² = 1` requirement). -/
 theorem cycleInnerRe_eq_center_dist_sub_radii {K : Type*} [Field K] (σ_c : K) {s : K}
     (hs : s ^ 2 = 1) {c c' : CycleCoeffs K} (hc : c.k = 1) (hc' : c'.k = 1) :
     cycleInnerRe σ_c s c c' =
@@ -430,13 +426,30 @@ theorem cycleInnerRe_eq_center_dist_sub_radii {K : Type*} [Field K] (σ_c : K) {
   rw [cycleInnerRe_eq, cycleRadiusSq_eq σ_c hs c, cycleRadiusSq_eq σ_c hs c', hc, hc', hs]
   simp only [one_pow, div_one, mul_one]; ring
 
-/-- Squared `σ_c`-length `l²_{c_{σ_c}}(y, y')` from the `σ_r`-centre `y` to `y'`. -/
+/-- Counterexample witness for Corollary 5.1 (`parabolic1.tex:3010`): `cycleInner` has a nonzero
+`e₀₁` bivector coefficient `2`, and `cycleInnerRe` fails the identity when `s² ≠ 1` (`s = 0`). -/
+theorem errata_cor5_1_counterexample :
+    let c₁ : CycleCoeffs ℝ := ⟨1, 1, 0, 0⟩
+    let c₂ : CycleCoeffs ℝ := ⟨1, 0, 1, 0⟩
+    let c₃ : CycleCoeffs ℝ := ⟨1, 0, 0, 0⟩
+    cliffE01 (cycleInner (-1 : ℝ) 1 c₁ c₂) = 2 ∧
+      cycleInner (-1 : ℝ) 1 c₁ c₂ ≠ algebraMap ℝ (EPHClifford ℝ (-1))
+        (((c₁.l - c₂.l) ^ 2 - (-1 : ℝ) * (c₁.n - c₂.n) ^ 2) -
+          cycleRadiusSq (-1) 1 c₁ - cycleRadiusSq (-1) 1 c₂) ∧
+      cycleInnerRe (1 : ℝ) 0 c₂ c₃ ≠ ((c₂.l - c₃.l) ^ 2 - (1 : ℝ) * (c₂.n - c₃.n) ^ 2) -
+        cycleRadiusSq 1 0 c₂ - cycleRadiusSq 1 0 c₃ := by
+  intro c₁ c₂ c₃
+  refine ⟨by rw [cycleInner_eq]; simp [c₁, c₂], fun heq => ?_,
+    by simp [c₂, c₃, cycleInnerRe_eq, cycleRadiusSq_def, cycleDet_def]⟩
+  have h01 := congrArg cliffE01 heq; rw [cycleInner_eq] at h01; simp [c₁, c₂] at h01
+
+/-- Squared `σ_c`-length `l²_{c_{σ_c}}(y, y')` from `σ_r`-centre `y` (Definition 5.3). -/
 def lengthFromCenterSq (σ σ_r σ_c : ℝ) (y y' : ℝ × ℝ) : ℝ :=
   (y.1 - y'.1) ^ 2 - σ * y'.2 ^ 2 + 2 * σ_r * y.2 * y'.2 - σ_c * y.2 ^ 2
 
 theorem lengthFromCenterSq_def (σ σ_r σ_c : ℝ) (y y' : ℝ × ℝ) :
     lengthFromCenterSq σ σ_r σ_c y y' =
-      (y.1 - y'.1) ^ 2 - σ * y'.2 ^ 2 + 2 * σ_r * y.2 * y'.2 - σ_c * y.2 ^ 2 := rfl
+      (y.1 - y'.1) ^ 2 - σ * y'.2 ^ 2 + 2 * σ_r * y.2 * y'.2 - σ_c * y.2 ^ 2 := by rfl
 
 /-- The unique `k = 1` `σ`-cycle with `σ_r`-centre at `y` (`σ_r ≠ 0`) passing through `y'`. -/
 noncomputable def cycleFromCenter (σ σ_r : ℝ) (y y' : ℝ × ℝ) : CycleCoeffs ℝ :=
@@ -445,11 +458,11 @@ noncomputable def cycleFromCenter (σ σ_r : ℝ) (y y' : ℝ × ℝ) : CycleCoe
 theorem cycleFromCenter_def (σ σ_r : ℝ) (y y' : ℝ × ℝ) :
     cycleFromCenter σ σ_r y y' =
       ⟨1, y.1, -y.2 / σ_r,
-       2 * y.1 * y'.1 - 2 * (y.2 / σ_r) * y'.2 - (y'.1 ^ 2 - σ * y'.2 ^ 2)⟩ := rfl
+       2 * y.1 * y'.1 - 2 * (y.2 / σ_r) * y'.2 - (y'.1 ^ 2 - σ * y'.2 ^ 2)⟩ := by rfl
 
-/-- Geometric derivation of `lengthFromCenterSq`: for `σ_r² = 1`, `cycleFromCenter σ σ_r y y'` is
-the unique `k = 1` `σ`-cycle with `σ_r`-centre `y` passing through `y'`, and its squared
-`σ_c`-radius equals `lengthFromCenterSq σ σ_r σ_c y y'`. -/
+/-- Lemma 5.3(1) (Eq. (5.5), Definition 5.3): `cycleFromCenter σ σ_r y y'` is the unique
+`k = 1` `σ`-cycle with `σ_r`-centre `y` through `y'`, and its `σ_c`-radius squared equals
+`lengthFromCenterSq σ σ_r σ_c y y'`. -/
 theorem cycleFromCenter_characterization (σ σ_r σ_c : ℝ) (hσr : σ_r ^ 2 = 1) (y y' : ℝ × ℝ) :
     let c := cycleFromCenter σ σ_r y y'
     cycleCenter σ_r c = y ∧ cycleQuadric σ c y' = 0 ∧
@@ -458,16 +471,14 @@ theorem cycleFromCenter_characterization (σ σ_r σ_c : ℝ) (hσr : σ_r ^ 2 =
   intro c; have hne : σ_r ≠ 0 := fun h0 => by simp [h0] at hσr
   refine ⟨?_, by simp only [c, cycleFromCenter_def, cycleQuadric_def]; ring,
     fun d hdk hdc hdq => ?_, ?_⟩
-  · ext
-    · simp [c, cycleFromCenter_def, cycleCenter_def]
-    · simp only [c, cycleFromCenter_def, cycleCenter_def, div_one]; field_simp [hne]
+  · ext <;> [simp [c, cycleFromCenter_def, cycleCenter_def];
+      (simp only [c, cycleFromCenter_def, cycleCenter_def, div_one]; field_simp [hne])]
   · have hl : d.l = y.1 := by simpa [cycleCenter_def, hdk] using congrArg Prod.fst hdc
     have hn : d.n = -y.2 / σ_r := by
       have h2 := congrArg Prod.snd hdc
       simp only [cycleCenter_def, hdk, div_one] at h2; rw [eq_div_iff hne]; linarith
     rw [cycleQuadric_def, hdk, hl, hn, neg_div] at hdq
-    ext <;> simp only [c, cycleFromCenter_def, hdk, hl, hn]
-    linarith
+    ext <;> simp only [c, cycleFromCenter_def, hdk, hl, hn]; linarith
   · rw [cycleRadiusSq_eq σ_c (one_pow 2) c, lengthFromCenterSq_def]
     simp only [c, cycleFromCenter_def, one_pow, div_one, mul_one]; field_simp [hne]
     linear_combination -(2 * σ_r * y.2 * y'.2 - σ_c * y.2 ^ 2) * hσr
@@ -482,36 +493,44 @@ theorem lengthFromCenterSq_properties (y y' : ℝ × ℝ) :
    fun σ => by rw [lengthFromCenterSq_def]; ring,
    fun σ_c => by rw [lengthFromCenterSq_def]; ring⟩
 
-/-- Focal parameter `p` for elliptic or hyperbolic focus (`σ_r ≠ 0`, `sign ∈ {-1, 1}`). -/
+/-- Focal radicand `σ_r (u' - u)² + (v' - v)² - σ σ_r v'²` (Eq. (5.7), `parabolic1.tex:3067`):
+a real focal cycle exists iff `0 ≤ focalRad σ σ_r y y'`. -/
+def focalRad (σ σ_r : ℝ) (y y' : ℝ × ℝ) : ℝ :=
+  σ_r * (y'.1 - y.1) ^ 2 + (y'.2 - y.2) ^ 2 - σ * σ_r * y'.2 ^ 2
+
+@[simp] theorem focalRad_def (σ σ_r : ℝ) (y y' : ℝ × ℝ) :
+    focalRad σ σ_r y y' = σ_r * (y'.1 - y.1) ^ 2 + (y'.2 - y.2) ^ 2 - σ * σ_r * y'.2 ^ 2 := by rfl
+
+/-- Elliptic/hyperbolic focal parameter `p` (`σ_r ≠ 0`, `sign ∈ {-1, 1}`, Eq. (5.7)). -/
 noncomputable def focalParam (σ σ_r sign : ℝ) (y y' : ℝ × ℝ) : ℝ :=
   σ_r * (-(y'.2 - y.2) +
     sign * Real.sqrt (σ_r * (y'.1 - y.1) ^ 2 + (y'.2 - y.2) ^ 2 - σ * σ_r * y'.2 ^ 2))
 
 theorem focalParam_def (σ σ_r sign : ℝ) (y y' : ℝ × ℝ) :
     focalParam σ σ_r sign y y' = σ_r * (-(y'.2 - y.2) +
-      sign * Real.sqrt (σ_r * (y'.1 - y.1) ^ 2 + (y'.2 - y.2) ^ 2 - σ * σ_r * y'.2 ^ 2)) := rfl
+      sign * Real.sqrt (σ_r * (y'.1 - y.1) ^ 2 + (y'.2 - y.2) ^ 2 - σ * σ_r * y'.2 ^ 2)) := by rfl
 
-/-- Parabolic focal parameter `p = ((u' - u)² - σ v'²) / (2 (v' - v))` for `σ_r = 0`. -/
+/-- Parabolic focal parameter `((u' - u)² - σ v'²) / (2(v' - v))` (Eq. (5.8)). -/
 noncomputable def focalParamParabolic (σ : ℝ) (y y' : ℝ × ℝ) : ℝ :=
   ((y'.1 - y.1) ^ 2 - σ * y'.2 ^ 2) / (2 * (y'.2 - y.2))
 
 theorem focalParamParabolic_def (σ : ℝ) (y y' : ℝ × ℝ) :
-    focalParamParabolic σ y y' = ((y'.1 - y.1) ^ 2 - σ * y'.2 ^ 2) / (2 * (y'.2 - y.2)) := rfl
+    focalParamParabolic σ y y' = ((y'.1 - y.1) ^ 2 - σ * y'.2 ^ 2) / (2 * (y'.2 - y.2)) := by rfl
 
-/-- Quadratic polynomial `(σ_r - σ_c) p² - 2 v p` for the squared `σ_c`-length from a focus. -/
+/-- Quadratic polynomial `(σ_r - σ_c) p² - 2 v p` (Eq. (5.6)). -/
 def lengthFromFocusFormula (σ_r σ_c v p : ℝ) : ℝ := (σ_r - σ_c) * p ^ 2 - 2 * v * p
 
 @[simp] theorem lengthFromFocusFormula_def (σ_r σ_c v p : ℝ) :
-    lengthFromFocusFormula σ_r σ_c v p = (σ_r - σ_c) * p ^ 2 - 2 * v * p := rfl
+    lengthFromFocusFormula σ_r σ_c v p = (σ_r - σ_c) * p ^ 2 - 2 * v * p := by rfl
 
-/-- Squared `σ_c`-length `l²_{f_{σ_c}}(y, y')` from the `σ_r`-focus `y` to `y'`. -/
+/-- Squared `σ_c`-length `l²_{f_{σ_c}}(y, y')` from `σ_r`-focus `y` (Definition 5.3). -/
 noncomputable def lengthFromFocusSq (σ σ_r σ_c sign : ℝ) (y y' : ℝ × ℝ) : ℝ :=
   let p := if σ_r = 0 then focalParamParabolic σ y y' else focalParam σ σ_r sign y y'
   lengthFromFocusFormula σ_r σ_c y.2 p
 
 theorem lengthFromFocusSq_def (σ σ_r σ_c sign : ℝ) (y y' : ℝ × ℝ) :
     lengthFromFocusSq σ σ_r σ_c sign y y' = lengthFromFocusFormula σ_r σ_c y.2
-      (if σ_r = 0 then focalParamParabolic σ y y' else focalParam σ σ_r sign y y') := rfl
+      (if σ_r = 0 then focalParamParabolic σ y y' else focalParam σ σ_r sign y y') := by rfl
 
 @[simp] theorem lengthFromFocusSq_zero (σ σ_c sign : ℝ) (y y' : ℝ × ℝ) :
     lengthFromFocusSq σ 0 σ_c sign y y' =
@@ -519,8 +538,7 @@ theorem lengthFromFocusSq_def (σ σ_r σ_c sign : ℝ) (y y' : ℝ × ℝ) :
   simp [lengthFromFocusSq_def]
 
 theorem lengthFromFocusSq_of_ne_zero (σ : ℝ) {σ_r : ℝ} (hσr : σ_r ≠ 0) (σ_c sign : ℝ)
-    (y y' : ℝ × ℝ) :
-    lengthFromFocusSq σ σ_r σ_c sign y y' =
+    (y y' : ℝ × ℝ) : lengthFromFocusSq σ σ_r σ_c sign y y' =
       lengthFromFocusFormula σ_r σ_c y.2 (focalParam σ σ_r sign y y') := by
   simp [lengthFromFocusSq_def, hσr]
 
@@ -530,9 +548,9 @@ def cycleFromFocus (σ : ℝ) (y y' : ℝ × ℝ) (p : ℝ) : CycleCoeffs ℝ :=
 
 theorem cycleFromFocus_def (σ : ℝ) (y y' : ℝ × ℝ) (p : ℝ) :
     cycleFromFocus σ y y' p =
-      ⟨1, y.1, p, 2 * p * y'.2 - y'.1 ^ 2 + 2 * y.1 * y'.1 + σ * y'.2 ^ 2⟩ := rfl
+      ⟨1, y.1, p, 2 * p * y'.2 - y'.1 ^ 2 + 2 * y.1 * y'.1 + σ * y'.2 ^ 2⟩ := by rfl
 
-/-- Exact focus-incidence and radius theorem for `cycleFromFocus`. -/
+/-- Focus-incidence and radius characterization (Lemma 5.3(2), Lemma 5.3(2), Eq. (5.6)). -/
 theorem cycleFromFocus_characterization (σ σ_r σ_c : ℝ) (y y' : ℝ × ℝ) {p : ℝ} (hp : p ≠ 0) :
     let c := cycleFromFocus σ y y' p
     cycleQuadric σ c y' = 0 ∧
@@ -549,7 +567,8 @@ theorem cycleFromFocus_characterization (σ σ_r σ_c : ℝ) (y y' : ℝ × ℝ)
   rw [cycleRadiusSq_eq σ_c (one_pow 2) c, lengthFromFocusFormula_def]
   simp only [c, cycleFromFocus_def, one_pow, div_one, mul_one]; linarith
 
-/-- Root verification for `focalParam` and `focalParamParabolic`. -/
+/-- Root verification for `focalParam` and `focalParamParabolic` (Lemma 5.3(2), Eq. (5.7), Eq.
+(5.8)). -/
 theorem focalParam_satisfies_quadratic (σ σ_r σ_c sign : ℝ) (y y' : ℝ × ℝ) :
     (σ_r ^ 2 = 1 → sign ^ 2 = 1 →
       0 ≤ σ_r * (y'.1 - y.1) ^ 2 + (y'.2 - y.2) ^ 2 - σ * σ_r * y'.2 ^ 2 →
@@ -599,7 +618,7 @@ theorem errata_lemma5_10_proof_m_counterexample :
     by norm_num, Real.sqrt_sq (by norm_num)]
   norm_num
 
-/-- Parabolic distance via `focalParam 0 1 sign`: `p² + 2 (v' - v) p` (correcting `(v - v')`). -/
+/-- Parabolic distance via `focalParam 0 1 sign`: `p² + 2 (v' - v) p` (Remark 5.4(2)). -/
 theorem parabolicDistSq_eq_focalParam {sign : ℝ} (hsign : sign ^ 2 = 1) (y y' : ℝ × ℝ) :
     let p := focalParam 0 1 sign y y'
     parabolicDistSq y y' = p ^ 2 + 2 * (y'.2 - y.2) * p := by
@@ -642,19 +661,19 @@ theorem moebiusDerivVec_def (σ : ℝ) (g : Matrix.SpecialLinearGroup (Fin 2) �
     moebiusDerivVec σ g y w =
       let P := g.1 1 0 * y.1 + g.1 1 1; let Q := g.1 1 0 * y.2; let D := P ^ 2 - σ * Q ^ 2
       (((P ^ 2 + σ * Q ^ 2) * w.1 - 2 * σ * P * Q * w.2) / D ^ 2,
-       (-2 * P * Q * w.1 + (P ^ 2 + σ * Q ^ 2) * w.2) / D ^ 2) := rfl
+       (-2 * P * Q * w.1 + (P ^ 2 + σ * Q ^ 2) * w.2) / D ^ 2) := by rfl
 
 @[simp] theorem moebiusDerivVec_fst (σ : ℝ) (g : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (y w : ℝ × ℝ) : (moebiusDerivVec σ g y w).1 =
       (((g.1 1 0 * y.1 + g.1 1 1) ^ 2 + σ * (g.1 1 0 * y.2) ^ 2) * w.1 -
         2 * σ * (g.1 1 0 * y.1 + g.1 1 1) * (g.1 1 0 * y.2) * w.2) /
-        ((g.1 1 0 * y.1 + g.1 1 1) ^ 2 - σ * (g.1 1 0 * y.2) ^ 2) ^ 2 := rfl
+        ((g.1 1 0 * y.1 + g.1 1 1) ^ 2 - σ * (g.1 1 0 * y.2) ^ 2) ^ 2 := by rfl
 
 @[simp] theorem moebiusDerivVec_snd (σ : ℝ) (g : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (y w : ℝ × ℝ) : (moebiusDerivVec σ g y w).2 =
       (-2 * (g.1 1 0 * y.1 + g.1 1 1) * (g.1 1 0 * y.2) * w.1 +
         ((g.1 1 0 * y.1 + g.1 1 1) ^ 2 + σ * (g.1 1 0 * y.2) ^ 2) * w.2) /
-        ((g.1 1 0 * y.1 + g.1 1 1) ^ 2 - σ * (g.1 1 0 * y.2) ^ 2) ^ 2 := rfl
+        ((g.1 1 0 * y.1 + g.1 1 1) ^ 2 - σ * (g.1 1 0 * y.2) ^ 2) ^ 2 := by rfl
 
 /-- Fundamental conformal quadratic-form covariance of `moebiusDerivVec`: for every `σ ∈ ℝ`,
 `du'² - σ dv'² = (du² - σ dv²) / cliffNormSq (moebiusDenom σ g y) ^ 2`. -/
@@ -743,8 +762,7 @@ private lemma tendsto_moebiusAct_slopes (σ : ℝ) (g : Matrix.SpecialLinearGrou
 
 private lemma tendsto_linear_ray (y w : ℝ × ℝ) :
     Filter.Tendsto (fun t : ℝ => ((y.1 + t * w.1) - y.1) / t) (nhdsWithin 0 {0}ᶜ) (nhds w.1) ∧
-      Filter.Tendsto (fun t : ℝ => ((y.2 + t * w.2) - y.2) / t)
-        (nhdsWithin 0 {0}ᶜ) (nhds w.2) ∧
+      Filter.Tendsto (fun t : ℝ => ((y.2 + t * w.2) - y.2) / t) (nhdsWithin 0 {0}ᶜ) (nhds w.2) ∧
       Filter.Tendsto (fun t : ℝ => y.1 + t * w.1) (nhdsWithin 0 {0}ᶜ) (nhds y.1) ∧
       Filter.Tendsto (fun t : ℝ => y.2 + t * w.2) (nhdsWithin 0 {0}ᶜ) (nhds y.2) :=
   let hslope (a b : ℝ) : Filter.Tendsto (fun t : ℝ => ((a + t * b) - a) / t)
@@ -756,7 +774,7 @@ private lemma tendsto_linear_ray (y w : ℝ × ℝ) :
       (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
   ⟨hslope y.1 w.1, hslope y.2 w.2, hcont y.1 w.1, hcont y.2 w.2⟩
 
-/-- Pointwise conformality of a squared distance or length `dSq` under `(g, y)`. -/
+/-- Pointwise conformality (Definition 5.4, Eq. (5.9)). -/
 def IsConformalSqAt (σ : ℝ) (dSq : ℝ × ℝ → ℝ × ℝ → ℝ)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (y : ℝ × ℝ) : Prop :=
   (∃ w : ℝ × ℝ, ∀ᶠ t in nhdsWithin (0 : ℝ) {0}ᶜ, dSq y (y.1 + t * w.1, y.2 + t * w.2) ≠ 0) ∧
@@ -774,17 +792,17 @@ theorem isConformalSqAt_def (σ : ℝ) (dSq : ℝ × ℝ → ℝ × ℝ → ℝ)
           (∀ᶠ t in nhdsWithin (0 : ℝ) {0}ᶜ, dSq y (y.1 + t * w.1, y.2 + t * w.2) ≠ 0) →
           Filter.Tendsto (fun t : ℝ =>
             dSq (moebiusAct σ g y) (moebiusAct σ g (y.1 + t * w.1, y.2 + t * w.2)) /
-              dSq y (y.1 + t * w.1, y.2 + t * w.2)) (nhdsWithin (0 : ℝ) {0}ᶜ) (nhds κ) :=
-  Iff.rfl
+              dSq y (y.1 + t * w.1, y.2 + t * w.2)) (nhdsWithin (0 : ℝ) {0}ᶜ) (nhds κ)
+    := by exact Iff.rfl
 
-/-- `SL(2, ℝ)`-conformality of `dSq` on the upper half-plane `{y | 0 < y.2}`. -/
+/-- `SL(2, ℝ)`-conformality of `dSq` on `{y | 0 < y.2}` (Definition 5.4). -/
 def IsSL2ConformalSq (σ : ℝ) (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) : Prop :=
   ∀ (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (y : ℝ × ℝ),
     0 < y.2 → 0 < cliffNormSq (moebiusDenom σ g y) → IsConformalSqAt σ dSq g y
 
 theorem isSL2ConformalSq_def (σ : ℝ) (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) :
     IsSL2ConformalSq σ dSq ↔ ∀ (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (y : ℝ × ℝ),
-      0 < y.2 → 0 < cliffNormSq (moebiusDenom σ g y) → IsConformalSqAt σ dSq g y := Iff.rfl
+      0 < y.2 → 0 < cliffNormSq (moebiusDenom σ g y) → IsConformalSqAt σ dSq g y := by exact Iff.rfl
 
 private lemma isConformalSqAt_quadForm (σ : ℝ) (g : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (y : ℝ × ℝ) (hden : cliffNormSq (moebiusDenom σ g y) ≠ 0) :
@@ -815,7 +833,8 @@ private lemma isConformalSqAt_quadForm (σ : ℝ) (g : Matrix.SpecialLinearGroup
   rw [show (y.1 - (y.1 + t * w.1)) ^ 2 - σ * (y.2 - (y.2 + t * w.2)) ^ 2 =
       t ^ 2 * (w.1 ^ 2 - σ * w.2 ^ 2) by ring, div_div, mul_comm (t ^ 2)]
 
-/-- Same-signature conformality of `ephDistSq`. -/
+/-- Same-signature conformality of `ephDistSq`
+(Definition 5.4, Eq. (5.9)). -/
 theorem isConformalSqAt_ephDistSq_of_mul_eq_one {σ σ_c : ℝ} (hσσ : σ * σ_c = 1)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (y : ℝ × ℝ)
     (hden : cliffNormSq (moebiusDenom σ g y) ≠ 0) :
@@ -874,8 +893,8 @@ private lemma neg_c_denom_pos (σ : ℝ) :
       _ = 1 / 4 := by field_simp [hden_pos.ne']
   linarith [(abs_le.mp habs).2]
 
-/-- Sharp characterization of `SL(2, ℝ)`-conformality for `ephDistSq` across EPH signatures
-`σ ∈ {-1, 1}` and `σ_c ∈ {-1, 0, 1}`. -/
+/-- Proposition 5.1(1): sharp `SL(2, ℝ)`-conformality of `ephDistSq`
+(`σ ∈ {-1, 1}`, `σ_c ∈ {-1, 0, 1}`). -/
 theorem isSL2ConformalSq_ephDistSq_iff {σ σ_c : ℝ} (hσ : σ = -1 ∨ σ = 1)
     (hσc : σ_c = -1 ∨ σ_c = 0 ∨ σ_c = 1) :
     IsSL2ConformalSq σ (ephDistSq σ σ_c) ↔ σ * σ_c = 1 := by
@@ -892,8 +911,7 @@ theorem isSL2ConformalSq_ephDistSq_iff {σ σ_c : ℝ} (hσ : σ = -1 ∨ σ = 1
       (moebiusDerivVec σ g (0, 1) w).1 ^ 2 * σ_c - (moebiusDerivVec σ g (0, 1) w).2 ^ 2
     have hratio : ∀ w : ℝ × ℝ, w.1 ^ 2 - σ * w.2 ^ 2 ≠ 0 → f w ≠ 0 → df w ≠ 0 →
         κ = (f w / df w) / cliffNormSq (moebiusDenom σ g (0, 1)) ^ 4 := by
-      intro w hq hd1 hd2
-      obtain ⟨hl1, hl2, _, hls⟩ := tendsto_linear_ray (0, 1) w
+      intro w hq hd1 hd2; obtain ⟨hl1, hl2, _, hls⟩ := tendsto_linear_ray (0, 1) w
       have hden_lim := tendsto_ephDistSq_curve σ σ_c (0, 1)
         (fun t => (0 + t * w.1, 1 + t * w.2)) w.1 w.2 hl1 hl2 hls hd1
       have h1mc : 1 - σ * σ_c ≠ 0 := sub_ne_zero.mpr (fun h => hne h.symm)
@@ -909,9 +927,8 @@ theorem isSL2ConformalSq_ephDistSq_iff {σ σ_c : ℝ} (hσ : σ = -1 ∨ σ = 1
         (hnum_lim.div hden_lim hl_ne)
       rw [heq, moebiusDerivVec_quadForm σ g (0, 1) w hD_pos.ne', moebiusAct_snd,
         ← cliffNormSq_moebiusDenom]
-      set D := cliffNormSq (moebiusDenom σ g (0, 1))
-      change _ = (f w / df w) / D ^ 4; dsimp only [f, df]
-      field_simp [hD_pos.ne', h1mc, hq, hd1, hd2]
+      set D := cliffNormSq (moebiusDenom σ g (0, 1)); change _ = (f w / df w) / D ^ 4
+      dsimp only [f, df]; field_simp [hD_pos.ne', h1mc, hq, hd1, hd2]
     have hfail : ∀ w1 w2 : ℝ × ℝ, w1.1 ^ 2 - σ * w1.2 ^ 2 ≠ 0 → f w1 ≠ 0 → df w1 ≠ 0 →
         w2.1 ^ 2 - σ * w2.2 ^ 2 ≠ 0 → f w2 ≠ 0 → df w2 ≠ 0 →
         f w1 * df w2 ≠ f w2 * df w1 → False := fun w1 w2 a1 b1 c1 a2 b2 c2 hneq => by
@@ -928,7 +945,7 @@ theorem isSL2ConformalSq_ephDistSq_iff {σ σ_c : ℝ} (hσ : σ = -1 ∨ σ = 1
           (by simp [f, df, moebiusDerivVec_fst, moebiusDerivVec_snd, h10, h11]; norm_num)
   · intro hσσ g y _ hD; exact isConformalSqAt_ephDistSq_of_mul_eq_one hσσ g y hD.ne'
 
-/-- Sharp characterization of `SL(2, ℝ)`-conformality for `parabolicDistSq` over all `σ ∈ ℝ`. -/
+/-- Proposition 5.1(1): sharp `SL(2, ℝ)`-conformality of `parabolicDistSq` (Definition 5.4). -/
 theorem isSL2ConformalSq_parabolicDistSq_iff (σ : ℝ) :
     IsSL2ConformalSq σ parabolicDistSq ↔ σ = 0 := by
   constructor
@@ -1015,7 +1032,7 @@ private lemma tendsto_focalRad_of_mul_eq_neg_one {σ σ_r : ℝ} (hσσr : σ * 
   exact ⟨hrad, (hrad.eventually ((isOpen_lt continuous_const continuous_id).mem_nhds
     (sq_pos_of_pos hp))).mono fun _ => le_of_lt⟩
 
-/-- Sharp characterization of `SL(2, ℝ)`-conformality for `lengthFromCenterSq σ σ_r σ_c`. -/
+/-- Proposition 5.1(2): sharp `SL(2, ℝ)`-conformality characterization for `lengthFromCenterSq`. -/
 theorem isSL2ConformalSq_lengthFromCenterSq_iff (σ σ_r σ_c : ℝ) :
     IsSL2ConformalSq σ (lengthFromCenterSq σ σ_r σ_c) ↔
       2 * σ_r - σ - σ_c ≠ 0 ∨ (σ_r = σ ∧ σ_c = σ) := by
@@ -1023,8 +1040,8 @@ theorem isSL2ConformalSq_lengthFromCenterSq_iff (σ σ_r σ_c : ℝ) :
   · intro hconf; by_contra hbad; push Not at hbad
     have hσr_ne : σ_r ≠ σ := fun h1 => hbad.2 h1 (by linarith [hbad.1])
     refine not_isSL2ConformalSq_of_vertical_slope _ (2 * (σ_r - σ))
-      (mul_ne_zero two_ne_zero (sub_ne_zero.mpr hσr_ne)) (fun p _ q du dv hdu hdv hq1 hq2 => ?_)
-      hconf
+      (mul_ne_zero two_ne_zero (sub_ne_zero.mpr hσr_ne))
+      (fun p _ q du dv hdu hdv hq1 hq2 => ?_) hconf
     have hcomb := ((hdu.mul (hq1.sub (tendsto_const_nhds (x := p.1)))).sub
       ((hdv.mul (hq2.sub (tendsto_const_nhds (x := p.2)))).const_mul σ)).add
       (hdv.const_mul (2 * (σ_r - σ) * p.2))
@@ -1061,14 +1078,28 @@ theorem isSL2ConformalSq_lengthFromCenterSq_iff (σ σ_r σ_c : ℝ) :
         by funext p q; rw [lengthFromCenterSq_def]; ring]
       exact isConformalSqAt_quadForm σ g y hD.ne'
 
-/-- Counterexample witness for `lengthFromCenterSq` on `(-1, 0, 1)` and `(1, 0, -1)`. -/
+/-- Proposition 5.1(2) for all 18 properly defined EPH combinations (`σ_r ∈ {-1, 1}`, i.e.
+excluding the parabolic-centre value `σ_r = 0` per Remark 5.2(2), `parabolic1.tex:2944–2947`):
+`IsSL2ConformalSq σ (lengthFromCenterSq σ σ_r σ_c)` holds unconditionally. -/
+theorem isSL2ConformalSq_lengthFromCenterSq_of_eph_nonzero {σ σ_r σ_c : ℝ}
+    (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1) (hσr : σ_r = -1 ∨ σ_r = 1)
+    (hσc : σ_c = -1 ∨ σ_c = 0 ∨ σ_c = 1) :
+    IsSL2ConformalSq σ (lengthFromCenterSq σ σ_r σ_c) := by
+  rw [isSL2ConformalSq_lengthFromCenterSq_iff]
+  rcases hσ with rfl | rfl | rfl <;> rcases hσr with rfl | rfl <;>
+    rcases hσc with rfl | rfl | rfl <;> norm_num
+
+/-- Counterexample witness for Proposition 5.1(2) when evaluated at the parabolic-centre value
+`σ_r = 0` excluded by Remark 5.2(2) (`parabolic1.tex:2944–2947`): Proposition 5.1(2) omits to
+repeat the `σ_r ≠ 0` domain restriction when stating Eq. (5.5) for "any combination of values of
+`σ`, `σ̆` and `σ̊`", whereas all 18 `σ_r ∈ {-1, 1}` cases are conformal
+(`isSL2ConformalSq_lengthFromCenterSq_of_eph_nonzero`). -/
 theorem errata_prop5_13_2_counterexample :
     ¬ IsSL2ConformalSq (-1) (lengthFromCenterSq (-1) 0 1) ∧
       ¬ IsSL2ConformalSq 1 (lengthFromCenterSq 1 0 (-1)) := by
   rw [isSL2ConformalSq_lengthFromCenterSq_iff, isSL2ConformalSq_lengthFromCenterSq_iff]; norm_num
 
-/-- `SL(2, ℝ)`-conformality of `lengthFromFocusSq σ σ_r σ_c sign` when `σ * σ_r = -1`,
-`σ_r² = 1`, `sign² = 1`, and `σ_c ≠ 3 * σ_r ∨ sign = 1`. -/
+/-- Proposition 5.1(3): `SL(2, ℝ)`-conformality of `lengthFromFocusSq` (`σ * σ_r = -1`). -/
 theorem isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_neg_one {σ σ_r σ_c sign : ℝ}
     (hσσr : σ * σ_r = -1) (hσr : σ_r ^ 2 = 1) (hsign : sign ^ 2 = 1)
     (hσc : σ_c ≠ 3 * σ_r ∨ sign = 1) :
@@ -1129,8 +1160,7 @@ theorem isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_neg_one {σ σ_r σ_c sign 
       obtain ⟨hrad_lim, hrad_pos⟩ := tendsto_focalRad_of_mul_eq_neg_one hσσr p hp q hq1 hq2
       have hsum_lim : Filter.Tendsto (fun t => Real.sqrt (rad t) + (q t).2)
           (nhdsWithin 0 {0}ᶜ) (nhds (2 * p.2)) := by
-        have hrt := hrad_lim.sqrt; rw [Real.sqrt_sq hp.le] at hrt
-        convert hrt.add hq2 using 2; ring
+        have hrt := hrad_lim.sqrt; rw [Real.sqrt_sq hp.le] at hrt; convert hrt.add hq2 using 2; ring
       have h2p_ne : 2 * p.2 ≠ 0 := mul_ne_zero two_ne_zero hp.ne'
       have hp_lim := hp_cont p hp q hq1 hq2; rw [show ε = σ_r by simp [ε, hsign1]] at hp_lim
       have hcomb : Filter.Tendsto (fun t => 2 * σ_r * focalParam σ σ_r sign p (q t) *
@@ -1141,11 +1171,9 @@ theorem isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_neg_one {σ σ_r σ_c sign 
         rw [show 2 * σ_r * (σ_r * p.2) * (du ^ 2 - σ * dv ^ 2) =
             (2 * p.2) * (σ_r ^ 2 * (du ^ 2 - σ * dv ^ 2)) by ring,
           mul_div_cancel_left₀ _ h2p_ne, hσr, one_mul]
-      refine hcomb.congr' ?_
-      filter_upwards [self_mem_nhdsWithin, hrad_pos, hsum_lim.eventually_ne h2p_ne]
-        with t ht hnn hsum_ne
+      refine hcomb.congr' ?_; filter_upwards [self_mem_nhdsWithin, hrad_pos,
+        hsum_lim.eventually_ne h2p_ne] with t ht hnn hsum_ne
       have hsq_rad : Real.sqrt (rad t) ^ 2 = rad t := Real.sq_sqrt hnn
-      rw [lengthFromFocusSq_of_ne_zero σ hσr_ne, lengthFromFocusFormula_def, hσc_eq]
       set pf := focalParam σ σ_r sign p (q t)
       have hpf_diff : pf - σ_r * p.2 = σ_r * (Real.sqrt (rad t) - (q t).2) := by
         simp only [pf, focalParam_def, hsign1, rad]; ring
@@ -1160,6 +1188,7 @@ theorem isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_neg_one {σ σ_r σ_c sign 
           mul_assoc (2 * σ_r * pf), hpf_diff, mul_assoc σ_r, hdiff_sq]
         linear_combination 2 * pf * (σ_r * ((q t).1 - p.1) ^ 2 - σ * σ_r * ((q t).2 - p.2) ^ 2) *
           hσr
+      rw [lengthFromFocusSq_of_ne_zero σ hσr_ne, lengthFromFocusFormula_def, hσc_eq]
       field_simp [Set.mem_compl_singleton_iff.mp ht, hsum_ne]; linear_combination -hnum_id
     have hw_10 : ∀ᶠ t in nhdsWithin (0 : ℝ) {0}ᶜ,
         lengthFromFocusSq σ σ_r σ_c sign y (y.1 + t * 1, y.2 + t * 0) ≠ 0 := by
@@ -1197,10 +1226,9 @@ theorem isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_neg_one {σ σ_r σ_c sign 
 /-- Parabolic coordinate formula for `moebiusAct 0 (subgroupN' (-1))`. -/
 private lemma moebiusAct_parab_subgroupN' {t v : ℝ} (ht1 : t + 1 ≠ 0) :
     moebiusAct 0 (subgroupN' (-1 : ℝ)) (t, v) = (t / (t + 1), v / (t + 1) ^ 2) := by
-  ext
-  · rw [moebiusAct_fst, subgroupN'_entry_00, subgroupN'_entry_01, subgroupN'_entry_10,
-      subgroupN'_entry_11]; field_simp [ht1]; ring
-  · rw [moebiusAct_snd, subgroupN'_entry_10, subgroupN'_entry_11]; field_simp [ht1]; ring
+  ext <;> [rw [moebiusAct_fst, subgroupN'_entry_00, subgroupN'_entry_01, subgroupN'_entry_10,
+      subgroupN'_entry_11]; rw [moebiusAct_snd, subgroupN'_entry_10, subgroupN'_entry_11]] <;>
+    · field_simp [ht1]; ring
 
 /-- Auxiliary parabolic focal-slope limit for `lengthFromFocusSq 0 σ_r σ_c sign`. -/
 private lemma tendsto_lengthFromFocusSq_parabolic_div_t {F : Filter ℝ}
@@ -1211,8 +1239,7 @@ private lemma tendsto_lengthFromFocusSq_parabolic_div_t {F : Filter ℝ}
   have hid : Filter.Tendsto (fun t : ℝ => t) F (nhds 0) :=
     (continuousAt_id : ContinuousAt (fun t : ℝ => t) 0).tendsto.mono_left
       (hF.trans nhdsWithin_le_nhds)
-  have hcomb := (((hpf.mul hid).const_mul (σ_r - σ_c)).sub (tendsto_const_nhds (x := (2 : ℝ)))).mul
-    hpf
+  have hcomb := (((hpf.mul hid).const_mul (σ_r - σ_c)).sub (tendsto_const_nhds (x := 2))).mul hpf
   rw [mul_zero, mul_zero, zero_sub] at hcomb
   refine hcomb.congr' ?_; filter_upwards [hF self_mem_nhdsWithin] with t ht
   rw [lengthFromFocusSq_of_ne_zero 0 hσr, lengthFromFocusFormula_def]
@@ -1278,8 +1305,7 @@ theorem not_isSL2ConformalSq_lengthFromFocusSq_parabolic {σ_r σ_c sign : ℝ}
       have hpf : Filter.Tendsto (fun t : ℝ =>
           focalParam 0 1 sign (0, 1) (moebiusAct 0 g (0 + t * 1, 1 + t * 0)) / t)
           F (nhds (2 + sign * sgn * Real.sqrt 5)) := by
-        refine hlim.congr' ?_
-        filter_upwards [hF self_mem_nhdsWithin, hgt, hst] with t ht _ hst_t
+        refine hlim.congr' ?_; filter_upwards [hF self_mem_nhdsWithin, hgt, hst] with t ht _ hst_t
         have ht1 : t + 1 ≠ 0 := by linarith
         have hrad : 1 * (t / (t + 1) - 0) ^ 2 + (1 / (t + 1) ^ 2 - 1) ^ 2 -
             0 * 1 * (1 / (t + 1) ^ 2) ^ 2 =
@@ -1306,19 +1332,17 @@ theorem not_isSL2ConformalSq_lengthFromFocusSq_parabolic {σ_r σ_c sign : ℝ}
       nhdsWithin_mono 0 fun _ hx => ne_of_lt hx
     have hIio_ne : (nhdsWithin (0 : ℝ) (Set.Iio 0)).NeBot := nhdsWithin_Iio_neBot le_rfl
     have heq1 := tendsto_nhds_unique (by simpa [hgy] using (hκ (1, 0) hw).mono_left hIoi)
-      (hsided _ hIoi 1 (one_pow 2)
-        (by filter_upwards [self_mem_nhdsWithin] with t ht; simpa using ht))
+      (hsided _ hIoi 1 (one_pow 2) (by filter_upwards [self_mem_nhdsWithin] with t ht; simpa))
     have heq2 := tendsto_nhds_unique (by simpa [hgy] using (hκ (1, 0) hw).mono_left hIio)
       (hsided _ hIio (-1) (by norm_num)
-        (by filter_upwards [self_mem_nhdsWithin] with t ht; simpa using ht))
+        (by filter_upwards [self_mem_nhdsWithin] with t ht; simpa))
     rw [heq1] at heq2; simp only [mul_one, mul_neg_one] at heq2
     field_simp [hsign_ne] at heq2; linarith
   · let w : ℝ × ℝ := (1, 1)
     have hden_pf : Filter.Tendsto
         (fun t => focalParam 0 (-1) sign (0, 1) (0 + t * w.1, 1 + t * w.2) / t)
         (nhdsWithin 0 {0}ᶜ) (nhds 1) := by
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with t ht
+      refine tendsto_const_nhds.congr' ?_; filter_upwards [self_mem_nhdsWithin] with t ht
       rw [focalParam_def, show (-1 : ℝ) * (0 + t * w.1 - 0) ^ 2 + (1 + t * w.2 - 1) ^ 2 -
           0 * (-1) * (1 + t * w.2) ^ 2 = 0 by simp only [w]; ring, Real.sqrt_zero]
       simp only [w]; field_simp [Set.mem_compl_singleton_iff.mp ht]; ring
@@ -1337,16 +1361,14 @@ theorem not_isSL2ConformalSq_lengthFromFocusSq_parabolic {σ_r σ_c sign : ℝ}
         convert (ContinuousAt.div continuousAt_const (by fun_prop) (by norm_num) :
           ContinuousAt (fun t : ℝ => (-1 : ℝ) / (t + 1)) 0).tendsto.mono_left
           nhdsWithin_le_nhds using 2; norm_num
-      refine hlim.congr' ?_
-      filter_upwards [self_mem_nhdsWithin,
+      refine hlim.congr' ?_; filter_upwards [self_mem_nhdsWithin,
         (eventually_gt_nhds (by norm_num : (-1 : ℝ) < 0)).filter_mono nhdsWithin_le_nhds]
         with t ht ht1_lt
       have ht1 : t + 1 ≠ 0 := by linarith
       rw [show (0 + t * w.1, 1 + t * w.2) = (t, 1 + t) by simp only [w]; ext <;> ring,
         moebiusAct_parab_subgroupN' ht1, focalParam_def,
         show (-1 : ℝ) * (t / (t + 1) - 0) ^ 2 + ((1 + t) / (t + 1) ^ 2 - 1) ^ 2 -
-          0 * (-1) * ((1 + t) / (t + 1) ^ 2) ^ 2 = 0 by field_simp [ht1]; ring,
-        Real.sqrt_zero]
+          0 * (-1) * ((1 + t) / (t + 1) ^ 2) ^ 2 = 0 by field_simp [ht1]; ring, Real.sqrt_zero]
       field_simp [Set.mem_compl_singleton_iff.mp ht, ht1]; ring
     have hnum := tendsto_lengthFromFocusSq_parabolic_div_t le_rfl (-1) σ_c sign (by norm_num)
       _ (-1) hnum_pf
@@ -1360,10 +1382,10 @@ theorem not_isSL2ConformalSq_lengthFromFocusSq_parabolic {σ_r σ_c sign : ℝ}
       dsimp only [Pi.div_apply]; rw [div_div_div_cancel_right₀ (Set.mem_compl_singleton_iff.mp ht)]
     linarith [tendsto_nhds_unique (by simpa [hgy] using hκ w hw) hneg1]
 
-/-- Non-conformality of `lengthFromFocusSq σ σ_r σ_c sign` when `σ * σ_r = 1` and `σ_r² = 1`:
-near `y = (0, 1)`, the focal radicand converges to `-1 < 0`, so `Real.sqrt` vanishes identically
-near `t = 0` and the `subgroupN' (-c)` directional ratio along `w = ((1 + σ c²) / (2 c), 1)`
-converges to `0`. -/
+/-- Non-conformality of the `Real.sqrt`-totalized `lengthFromFocusSq σ σ_r σ_c sign` when
+`σ * σ_r = 1` and `σ_r² = 1` (for the un-totalized real focal domain and complex extension, see
+`not_isSL2RealFocalConformal_of_mul_eq_one` and `isSL2ComplexFocalConformal_of_mul_eq_one` in
+`ArcLengthPerpendicularity`). -/
 theorem not_isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_one {σ σ_r σ_c sign : ℝ}
     (hσσr : σ * σ_r = 1) (hσr : σ_r ^ 2 = 1) :
     ¬ IsSL2ConformalSq σ (lengthFromFocusSq σ σ_r σ_c sign) := by
@@ -1426,9 +1448,8 @@ theorem not_isSL2ConformalSq_lengthFromFocusSq_exceptional {σ σ_r σ_c sign : 
     convert hnum.div hsum_lim h2p_ne using 2; rw [zero_div]
   have hcomb := (hpf_lim.const_mul (-2 : ℝ)).mul ((hdv.const_mul (-2 : ℝ)).sub hrem)
   rw [sub_zero, show -2 * (-σ_r * p.2) * (-2 * dv) = -4 * σ_r * p.2 * dv by ring] at hcomb
-  refine hcomb.congr' ?_
-  filter_upwards [self_mem_nhdsWithin, hrad_nn, hsum_lim.eventually_ne h2p_ne]
-    with t ht hnn hsum_ne
+  refine hcomb.congr' ?_; filter_upwards [self_mem_nhdsWithin, hrad_nn,
+    hsum_lim.eventually_ne h2p_ne] with t ht hnn hsum_ne
   have hsq_rad : Real.sqrt (rad t) ^ 2 = rad t := Real.sq_sqrt hnn
   set pf := focalParam σ σ_r sign p (q t)
   have hpf_eq : σ_r * pf + p.2 = -2 * ((q t).2 - p.2) - (Real.sqrt (rad t) - (q t).2) := by
@@ -1447,22 +1468,24 @@ theorem not_isSL2ConformalSq_lengthFromFocusSq_exceptional {σ σ_r σ_c sign : 
   rw [lengthFromFocusSq_of_ne_zero σ hσr_ne, lengthFromFocusFormula_def, hσc]
   field_simp [Set.mem_compl_singleton_iff.mp ht, hsum_ne]; linear_combination -hnum_id
 
-/-- Sharp characterization of `SL(2, ℝ)`-conformality for `lengthFromFocusSq σ σ_r σ_c sign`
-across EPH point-space signatures `σ ∈ {-1, 0, 1}`, non-parabolic focal signatures `σ_r² = 1`,
-focal branch signs `sign² = 1`, and cycle signatures `σ_c : ℝ`. -/
+/-- Proposition 5.1(3): sharp `SL(2, ℝ)`-conformality of `lengthFromFocusSq σ σ_r σ_c sign`
+in the real-domain regime `σ * σ_r ≠ 1` across `σ ∈ {-1, 0, 1}`, `σ_r² = 1`, `sign² = 1`, and
+`σ_c : ℝ` (for `σ * σ_r = 1`, see `no_real_focalCycle_of_mul_eq_one`, `isSL2RealFocalConformal_iff`,
+and `isSL2ComplexFocalConformal_of_mul_eq_one` in `ArcLengthPerpendicularity`). -/
 theorem isSL2ConformalSq_lengthFromFocusSq_iff {σ σ_r σ_c sign : ℝ}
-    (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1) (hσr : σ_r ^ 2 = 1) (hsign : sign ^ 2 = 1) :
+    (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1) (hσr : σ_r ^ 2 = 1) (hsign : sign ^ 2 = 1)
+    (hσσr_ne : σ * σ_r ≠ 1) :
     IsSL2ConformalSq σ (lengthFromFocusSq σ σ_r σ_c sign) ↔
       σ * σ_r = -1 ∧ (σ_c ≠ 3 * σ_r ∨ sign = 1) := by
   constructor
   · intro hconf
     have hσσr : σ * σ_r = -1 := by
       rcases hσ with rfl | rfl | rfl
-      · rcases sq_eq_one_iff.mp hσr with rfl | rfl <;> [norm_num; exact absurd hconf
-          (not_isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_one (by norm_num) hσr)]
+      · rcases sq_eq_one_iff.mp hσr with rfl | rfl <;>
+          [norm_num; exact absurd (by norm_num) hσσr_ne]
       · exact absurd hconf (not_isSL2ConformalSq_lengthFromFocusSq_parabolic hσr hsign)
-      · rcases sq_eq_one_iff.mp hσr with rfl | rfl <;> [exact absurd hconf
-          (not_isSL2ConformalSq_lengthFromFocusSq_of_mul_eq_one (by norm_num) hσr); norm_num]
+      · rcases sq_eq_one_iff.mp hσr with rfl | rfl <;>
+          [exact absurd (by norm_num) hσσr_ne; norm_num]
     refine ⟨hσσr, ?_⟩; by_contra hbad; push Not at hbad
     exact not_isSL2ConformalSq_lengthFromFocusSq_exceptional hσσr hσr hbad.1
       ((sq_eq_one_iff.mp hsign).resolve_left hbad.2) hconf

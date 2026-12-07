@@ -47,7 +47,10 @@ Invariants* (`arXiv:math/0512416`) in Lean under standard Lean axioms:
 - `Papers.arxiv_math_0512416.cycleFracAct_and_conj_factorization_of_s1_n_eq_zero`
 - `Papers.arxiv_math_0512416.isFocalOrthogonal_iff_poly_and_invariants`
 - `Papers.arxiv_math_0512416.fGhostCycle`, `Papers.arxiv_math_0512416.fGhostCycle_properties`
-- `Papers.arxiv_math_0512416.errata_lemma4_22_1_counterexample`,
+- `Papers.arxiv_math_0512416.errata_def4_3_trace_parabolic_counterexample`,
+  `Papers.arxiv_math_0512416.errata_lemma4_22_1_counterexample`,
+  `Papers.arxiv_math_0512416.errata_lemma4_22_2_counterexample`,
+  `Papers.arxiv_math_0512416.errata_lemma4_22_s1_sq_counterexample`,
   `Papers.arxiv_math_0512416.errata_prop4_23_counterexample`,
   `Papers.arxiv_math_0512416.errata_prop4_24_counterexample`
 
@@ -57,59 +60,82 @@ Invariants* (`arXiv:math/0512416`) in Lean under standard Lean axioms:
 
 ## Formalization notes
 
+- `errata_def4_3_trace_parabolic_counterexample`: degeneracy of the literal trace formula
+  Eq. (4.12) at `σ_c = 0` vs. the non-degenerate self-adjointness condition
+  `n = 0` (Definition 4.3).
 - `errata_lemma4_22_1_counterexample`: printed `[[l, -m], [-k, -l]]` vs `[[l, -m], [k, -l]]` and
   missing positive-determinant condition `m k - l² > 0` for `SL(2, ℝ)` normalization (Lemma 4.6(1)
   in `parabolic1.tex`).
+- `errata_lemma4_22_2_counterexample`: failure of `IsFocalOrthogonal 0 1 1` invariance under
+  conjugation by a non-self-adjoint parabolic cycle (`σ_c = 0`, `s₁ * c.n ≠ 0`) despite real-line
+  preservation (Lemma 4.6(2) in `parabolic1.tex`).
+- `errata_lemma4_22_s1_sq_counterexample`: omitted `s₁²` factor on `σ_c n²` in the third
+  coordinate of `C^{s₁}_{σ_c} R^s_{σ_c} C^{s₁}_{σ_c}` at `s₁ = 0` (`parabolic1.tex:2780`).
 - `errata_prop4_23_counterexample`: sign `-σ_c n²` vs `+σ_c n²` and parabolic vs `σ_c` inner
   product in focal orthogonality (Proposition 4.6 in `parabolic1.tex`).
 - `errata_prop4_24_counterexample`: `(-σ_c)`-focus vs `σ_c`-focus of the f-ghost cycle
   (Proposition 4.7(2) in `parabolic1.tex`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
 section FocalOrthogonality
 
-private lemma isCycleOrthogonal_smul_right_iff {R : Type*} [CommRing R] [IsDomain R]
-    (σ_c s : R) {r : R} (hr : r ≠ 0) (c c' : CycleCoeffs R) :
-    IsCycleOrthogonal σ_c s c (r • c') ↔ IsCycleOrthogonal σ_c s c c' := by
-  rw [isCycleOrthogonal_def, isCycleOrthogonal_def, cycleInnerRe_eq, cycleInnerRe_eq]
-  simp only [CycleCoeffs.smul_k, CycleCoeffs.smul_l, CycleCoeffs.smul_n, CycleCoeffs.smul_m,
-    smul_eq_mul]
-  exact ⟨fun h => mul_left_cancel₀ hr (by linear_combination h),
-    fun h => by linear_combination r * h⟩
-
 /-- Focal orthogonality (`c ⊥_f c_tilde`) of a cycle `c` to a cycle `c_tilde`, defined by
-self-adjointness (orthogonality to `realLineCycle R`) of `cycleConjCoeffs σ_c s₁ s c c_tilde`. -/
+self-adjointness (`n = 0`) of `cycleConjCoeffs σ_c s₁ s c c_tilde` (Definition 4.3,
+`parabolic1.tex:2721`; Remark 4.5, `parabolic1.tex:2736`). For `σ_c ≠ 0` and `s² = 1` over a field
+of characteristic `≠ 2`, this coincides with Eq. (4.12) (`isFocalOrthogonal_iff_trace`). -/
 def IsFocalOrthogonal {R : Type*} [CommRing R] (σ_c s₁ s : R) (c c_tilde : CycleCoeffs R) : Prop :=
-  IsSelfAdjointCycle σ_c s (cycleConjCoeffs σ_c s₁ s c c_tilde)
+  IsSelfAdjointCycle (cycleConjCoeffs σ_c s₁ s c c_tilde)
 
 theorem isFocalOrthogonal_def {R : Type*} [CommRing R] (σ_c s₁ s : R) (c c_tilde : CycleCoeffs R) :
     IsFocalOrthogonal σ_c s₁ s c c_tilde ↔
-      IsSelfAdjointCycle σ_c s (cycleConjCoeffs σ_c s₁ s c c_tilde) := Iff.rfl
+      IsSelfAdjointCycle (cycleConjCoeffs σ_c s₁ s c c_tilde) := by exact Iff.rfl
 
-/-- Matrix-trace characterization `Re tr(C^{s₁}_{σ_c} C̃^s_{σ_c} C^{s₁}_{σ_c} R^s_{σ_c}) = 0` of
-`IsFocalOrthogonal` when `s² = 1`. -/
-theorem isFocalOrthogonal_iff_trace {R : Type*} [CommRing R] (σ_c s₁ : R) {s : R}
-    (hs : s ^ 2 = 1) (c c_tilde : CycleCoeffs R) :
+/-- Matrix-trace characterization `Re tr(C^{s₁}_{σ_c} C̃^s_{σ_c} C^{s₁}_{σ_c} R^s_{σ_c}) = 0`
+(Eq. (4.12), `parabolic1.tex:2730`) of `IsFocalOrthogonal` when `σ_c ≠ 0` and
+`s² = 1` over a field of characteristic `≠ 2`. -/
+theorem isFocalOrthogonal_iff_trace {K : Type*} [Field K] [NeZero (2 : K)]
+    {σ_c : K} (hσ : σ_c ≠ 0) (s₁ : K) {s : K} (hs : s ^ 2 = 1) (c c_tilde : CycleCoeffs K) :
     IsFocalOrthogonal σ_c s₁ s c c_tilde ↔
       cliffRe (Matrix.trace (fscMatrix σ_c s₁ c * fscMatrix σ_c s c_tilde * fscMatrix σ_c s₁ c *
-        fscMatrix σ_c s (realLineCycle R))) = 0 := by
-  rw [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_def, cycleInner_def,
-    fscMatrix_conj_eq σ_c s₁ hs]
+        fscMatrix σ_c s (realLineCycle K))) = 0 := by
+  have hs_ne : s ≠ 0 := fun h0 => by rw [h0, zero_pow two_ne_zero] at hs; exact zero_ne_one hs
+  rw [isFocalOrthogonal_def, isSelfAdjointCycle_iff_cycleInnerRe hσ hs_ne,
+    cycleInnerRe_def, cycleInner_def, fscMatrix_conj_eq σ_c s₁ hs]
 
-/-- Focal orthogonality is not symmetric: for `c = ⟨1, 1, 1, 0⟩` and `c_tilde = ⟨1, 0, 1, 0⟩` at
-`σ_c = -1, s₁ = 1, s = 1`, `IsFocalOrthogonal (-1) 1 1 c c_tilde` holds while
-`IsFocalOrthogonal (-1) 1 1 c_tilde c` fails. -/
+/-- Degeneracy witness for the parabolic trace condition Eq. (4.12) in Definition 4.3
+(`parabolic1.tex:2721`): at `σ_c = 0, s₁ = 1, s = 1`, `c = ⟨1, 0, 1, -1⟩`,
+`c_tilde = ⟨0, 0, 1, 0⟩`, the trace vanishes while `¬ IsFocalOrthogonal 0 1 1 c c_tilde`. -/
+theorem errata_def4_3_trace_parabolic_counterexample :
+    let c : CycleCoeffs ℝ := ⟨1, 0, 1, -1⟩
+    let c_tilde : CycleCoeffs ℝ := ⟨0, 0, 1, 0⟩
+    cliffRe (Matrix.trace (fscMatrix (0 : ℝ) 1 c * fscMatrix (0 : ℝ) 1 c_tilde *
+        fscMatrix (0 : ℝ) 1 c * fscMatrix (0 : ℝ) 1 (realLineCycle ℝ))) = 0 ∧
+      ¬ IsFocalOrthogonal (0 : ℝ) 1 1 c c_tilde := by
+  intro c c_tilde
+  have htr :
+      cliffRe (Matrix.trace (fscMatrix (0 : ℝ) 1 c * fscMatrix (0 : ℝ) 1 c_tilde *
+        fscMatrix (0 : ℝ) 1 c * fscMatrix (0 : ℝ) 1 (realLineCycle ℝ))) = 0 := by
+    rw [fscMatrix_conj_eq (0 : ℝ) 1 (one_pow 2), ← cycleInner_def, ← cycleInnerRe_def,
+      cycleInnerRe_realLineCycle_zero_left]
+  refine ⟨htr, ?_⟩
+  simp [c, c_tilde, isFocalOrthogonal_def, isSelfAdjointCycle_def]
+
+/-- Focal orthogonality is not symmetric (Remark 4.6(1), `parabolic1.tex:2760`): for
+`c = ⟨1, 1, 1, 0⟩` and `c_tilde = ⟨1, 0, 1, 0⟩` at `σ_c = -1, s₁ = 1, s = 1`,
+`IsFocalOrthogonal (-1) 1 1 c c_tilde` holds while `IsFocalOrthogonal (-1) 1 1 c_tilde c`
+fails. -/
 theorem isFocalOrthogonal_not_symm :
     let c : CycleCoeffs ℝ := ⟨1, 1, 1, 0⟩
     let c_tilde : CycleCoeffs ℝ := ⟨1, 0, 1, 0⟩
     IsFocalOrthogonal (-1 : ℝ) 1 1 c c_tilde ∧ ¬ IsFocalOrthogonal (-1 : ℝ) 1 1 c_tilde c := by
-  simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq]; norm_num
+  simp [isFocalOrthogonal_def, isSelfAdjointCycle_def]; norm_num
 
-/-- `SL(2, R)`-invariance of `IsFocalOrthogonal` over every commutative ring `R`. -/
+/-- `SL(2, R)`-invariance of `IsFocalOrthogonal` over every commutative ring `R` (Remark 4.6(2),
+`parabolic1.tex:2767`). -/
 theorem isFocalOrthogonal_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s₁ s : R)
     (c c_tilde : CycleCoeffs R) (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     IsFocalOrthogonal σ_c s₁ s (transformCycleCoeffs c g) (transformCycleCoeffs c_tilde g) ↔
@@ -124,16 +150,17 @@ theorem isFocalOrthogonal_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s�
       ((c.l ^ 2 - c.m * c.k) * (s * c_tilde.n) +
         (-2 * c_tilde.l * c.l + c.m * c_tilde.k + c_tilde.m * c.k) * (s₁ * c.n)) * hdet
   rw [isFocalOrthogonal_def, isFocalOrthogonal_def, isSelfAdjointCycle_def, isSelfAdjointCycle_def,
-    cycleInnerRe_eq, cycleInnerRe_eq, hn_eq]
-  simp only [realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m, mul_zero,
-    sub_zero, add_zero]
+    hn_eq]
 
-/-- Conjugation of `realLineCycle R` by an arbitrary cycle `c = (k, l, n, m)`:
+/-- Conjugation of `realLineCycle R` by an arbitrary cycle `c = (k, l, n, m)` (Lemma 4.6,
+`parabolic1.tex:2776`):
 1. `cycleConjCoeffs σ_c s₁ s c (realLineCycle R)` equals
    `⟨2 s s₁ σ_c k n, 2 s s₁ σ_c l n, s² (l² + σ_c s₁² n² - m k), 2 s s₁ σ_c m n⟩`;
 2. over a domain, when `s * cycleDet σ_c s₁ c ≠ 0` and either `s₁ * c.n = 0` or `σ_c = 0`, this
    image is a nonzero scalar multiple of `realLineCycle R`;
-3. under that condition (`s² = 1`), cycle conjugation by `c` preserves `IsFocalOrthogonal`. -/
+3. when `s² = 1`, `s * cycleDet σ_c s₁ c ≠ 0`, and `s₁ * c.n = 0`, cycle conjugation by `c`
+   preserves `IsFocalOrthogonal` (for all `σ_c`, including `σ_c = 0`; the parabolic case `σ_c = 0`
+   with `s₁ * c.n ≠ 0` fails invariance in general, see `errata_lemma4_22_2_counterexample`). -/
 theorem cycleConjCoeffs_realLineCycle_and_focal_invariance {R : Type*} [CommRing R] [IsDomain R]
     (σ_c s₁ s : R) (c : CycleCoeffs R) :
     cycleConjCoeffs σ_c s₁ s c (realLineCycle R) =
@@ -142,7 +169,7 @@ theorem cycleConjCoeffs_realLineCycle_and_focal_invariance {R : Type*} [CommRing
          2 * s * s₁ * σ_c * c.m * c.n⟩ ∧
     (s * cycleDet σ_c s₁ c ≠ 0 → (s₁ * c.n = 0 ∨ σ_c = 0) →
       ∃ r : R, r ≠ 0 ∧ cycleConjCoeffs σ_c s₁ s c (realLineCycle R) = r • realLineCycle R) ∧
-    (s ^ 2 = 1 → s * cycleDet σ_c s₁ c ≠ 0 → (s₁ * c.n = 0 ∨ σ_c = 0) →
+    (s ^ 2 = 1 → s * cycleDet σ_c s₁ c ≠ 0 → s₁ * c.n = 0 →
       ∀ c₁ c₂ : CycleCoeffs R,
         IsFocalOrthogonal σ_c s s (cycleConjCoeffs σ_c s₁ s c c₁)
           (cycleConjCoeffs σ_c s₁ s c c₂) ↔ IsFocalOrthogonal σ_c s s c₁ c₂) := by
@@ -166,22 +193,58 @@ theorem cycleConjCoeffs_realLineCycle_and_focal_invariance {R : Type*} [CommRing
     · linear_combination 2 * s * c.k * hvan
     · linear_combination 2 * s * c.l * hvan
     · linear_combination 2 * s * c.m * hvan
-  refine ⟨himg, hprop, fun hs hne hcond c₁ c₂ => ?_⟩
-  obtain ⟨r, hr_ne, hr_eq⟩ := hprop hne hcond
+  refine ⟨himg, hprop, fun hs hne hsn c₁ c₂ => ?_⟩
   have hdet_ne : cycleDet σ_c s₁ c ≠ 0 := right_ne_zero_of_mul hne
   have hconj3 : ∀ x y : CycleCoeffs R,
       cycleConjCoeffs σ_c s s (cycleConjCoeffs σ_c s₁ s c x) (cycleConjCoeffs σ_c s₁ s c y) =
         (cycleDet σ_c s₁ c ^ 2) • cycleConjCoeffs σ_c s₁ s c (cycleConjCoeffs σ_c s s x y) := by
     intro x y; rcases sq_eq_one_iff.mp hs with rfl | rfl <;>
       (ext <;> simp [cycleDet_def, smul_eq_mul] <;> ring)
+  have hn_conj : ∀ z : CycleCoeffs R,
+      (cycleConjCoeffs σ_c s₁ s c z).n = cycleDet σ_c s₁ c * z.n := by
+    intro z
+    rw [cycleConjCoeffs_n, cycleDet_def]
+    linear_combination
+      s * (2 * (-z.l * c.l + σ_c * s * s₁ * z.n * c.n) + c.m * z.k + z.m * c.k) * hsn +
+      (1 - s ^ 2) * σ_c * z.n * (s₁ * c.n) * hsn + (c.l ^ 2 - c.m * c.k) * z.n * hs
   rw [isFocalOrthogonal_def, isFocalOrthogonal_def, isSelfAdjointCycle_def, isSelfAdjointCycle_def,
-    ← isCycleOrthogonal_def, ← isCycleOrthogonal_def, hconj3, isCycleOrthogonal_comm,
-    isCycleOrthogonal_smul_right_iff σ_c s (pow_ne_zero 2 hdet_ne), isCycleOrthogonal_comm]
-  have hr_inv : IsCycleOrthogonal σ_c s (cycleConjCoeffs σ_c s₁ s c (cycleConjCoeffs σ_c s s c₁ c₂))
-      (cycleConjCoeffs σ_c s₁ s c (realLineCycle R)) ↔
-      IsCycleOrthogonal σ_c s (cycleConjCoeffs σ_c s s c₁ c₂) (realLineCycle R) :=
-    isCycleOrthogonal_cycleConjCoeffs_iff σ_c s₁ hs hdet_ne _ _
-  rwa [hr_eq, isCycleOrthogonal_smul_right_iff σ_c s hr_ne] at hr_inv
+    hconj3, CycleCoeffs.smul_n, smul_eq_mul, hn_conj]
+  have hpow3 : cycleDet σ_c s₁ c ^ 2 * cycleDet σ_c s₁ c ≠ 0 :=
+    mul_ne_zero (pow_ne_zero 2 hdet_ne) hdet_ne
+  rw [← mul_assoc]
+  exact mul_eq_zero_iff_left hpow3
+
+/-- Counterexample witness for Lemma 4.6(2) (`parabolic1.tex:2776`): in the parabolic case
+(`σ_c = 0`), conjugation by `c = ⟨1, 0, 1, -1⟩` (`cycleDet 0 1 c = 1 ≠ 0`) preserves the real
+line (`cycleConjCoeffs 0 1 1 c (realLineCycle ℝ) = realLineCycle ℝ`), yet fails to preserve
+`IsFocalOrthogonal 0 1 1` when `s₁ * c.n ≠ 0`: `c₁ = ⟨0, 1, 0, 0⟩` and `c₂ = ⟨1, 0, 0, 0⟩`
+satisfy `IsFocalOrthogonal 0 1 1 c₁ c₂` while
+`¬ IsFocalOrthogonal 0 1 1 (cycleConjCoeffs 0 1 1 c c₁) (cycleConjCoeffs 0 1 1 c c₂)`. -/
+theorem errata_lemma4_22_2_counterexample :
+    let c : CycleCoeffs ℝ := ⟨1, 0, 1, -1⟩
+    let c₁ : CycleCoeffs ℝ := ⟨0, 1, 0, 0⟩
+    let c₂ : CycleCoeffs ℝ := ⟨1, 0, 0, 0⟩
+    cycleDet (0 : ℝ) 1 c ≠ 0 ∧
+      cycleConjCoeffs (0 : ℝ) 1 1 c (realLineCycle ℝ) = realLineCycle ℝ ∧
+      IsFocalOrthogonal (0 : ℝ) 1 1 c₁ c₂ ∧
+      ¬ IsFocalOrthogonal (0 : ℝ) 1 1
+        (cycleConjCoeffs (0 : ℝ) 1 1 c c₁) (cycleConjCoeffs (0 : ℝ) 1 1 c c₂) := by
+  intro c c₁ c₂
+  refine ⟨by norm_num [c, cycleDet_def], by ext <;> simp [c], ?_, ?_⟩
+  · simp [c₁, c₂, isFocalOrthogonal_def, isSelfAdjointCycle_def]
+  · simp [c, c₁, c₂, isFocalOrthogonal_def, isSelfAdjointCycle_def]
+
+/-- Counterexample witness for the omitted `s₁²` factor in Lemma 4.6 (`parabolic1.tex:2780`):
+at `σ_c = 1, s₁ = 0, s = 1, c = ⟨1, 1, 1, 0⟩`, `cycleDet 1 0 c = 1 ≠ 0` and the third coordinate
+of `cycleConjCoeffs 1 0 1 c (realLineCycle ℝ)` is `1`, whereas the printed formula
+`s² (l² + σ_c n² - m k)` evaluates to `2 ≠ 1`. -/
+theorem errata_lemma4_22_s1_sq_counterexample :
+    let c : CycleCoeffs ℝ := ⟨1, 1, 1, 0⟩
+    cycleDet (1 : ℝ) 0 c ≠ 0 ∧
+      (cycleConjCoeffs (1 : ℝ) 0 1 c (realLineCycle ℝ)).n = 1 ∧
+      (1 : ℝ) ^ 2 * (c.l ^ 2 + (1 : ℝ) * c.n ^ 2 - c.m * c.k) ≠ 1 := by
+  intro c
+  refine ⟨by norm_num [c, cycleDet_def], by simp [c], by norm_num [c]⟩
 
 /-- Unnormalized `2 × 2` Clifford realization `[[a, b e₀], [-c e₀, d]]` of an arbitrary matrix
 `M = [[a, b], [c, d]]` in `M₂(Cl(σ))`, extending `sl2ToClifford`. -/
@@ -193,11 +256,12 @@ def gl2ToClifford {R : Type*} [CommRing R] (σ : R) (M : Matrix (Fin 2) (Fin 2) 
 theorem gl2ToClifford_def {R : Type*} [CommRing R] (σ : R) (M : Matrix (Fin 2) (Fin 2) R) :
     gl2ToClifford σ M =
       !![algebraMap R (EPHClifford R σ) (M 0 0), M 0 1 • e₀ R σ;
-         -(M 1 0 • e₀ R σ), algebraMap R (EPHClifford R σ) (M 1 1)] := rfl
+         -(M 1 0 • e₀ R σ), algebraMap R (EPHClifford R σ) (M 1 1)] := by rfl
 
 @[simp] theorem gl2ToClifford_sl2 {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
-    gl2ToClifford σ g.1 = sl2ToClifford σ g := rfl
+    gl2ToClifford σ g.1 = sl2ToClifford σ g := by
+  rw [gl2ToClifford_def, sl2ToClifford_def]
 
 /-- Numerator `a w + b e₀` of the unnormalized `GL(2)` Clifford Möbius action. -/
 def gl2MobiusNumer {R : Type*} [CommRing R] (σ : R) (M : Matrix (Fin 2) (Fin 2) R) (p : R × R) :
@@ -212,12 +276,12 @@ def gl2MobiusDenom {R : Type*} [CommRing R] (σ : R) (M : Matrix (Fin 2) (Fin 2)
 theorem gl2MobiusNumer_def {R : Type*} [CommRing R] (σ : R) (M : Matrix (Fin 2) (Fin 2) R)
     (p : R × R) :
     gl2MobiusNumer σ M p =
-      algebraMap R (EPHClifford R σ) (M 0 0) * planeVec R σ p + M 0 1 • e₀ R σ := rfl
+      algebraMap R (EPHClifford R σ) (M 0 0) * planeVec R σ p + M 0 1 • e₀ R σ := by rfl
 
 theorem gl2MobiusDenom_def {R : Type*} [CommRing R] (σ : R) (M : Matrix (Fin 2) (Fin 2) R)
     (p : R × R) :
     gl2MobiusDenom σ M p =
-      -(M 1 0 • e₀ R σ) * planeVec R σ p + algebraMap R (EPHClifford R σ) (M 1 1) := rfl
+      -(M 1 0 • e₀ R σ) * planeVec R σ p + algebraMap R (EPHClifford R σ) (M 1 1) := by rfl
 
 @[simp] theorem cliffNormSq_gl2MobiusDenom {R : Type*} [CommRing R] (σ : R)
     (M : Matrix (Fin 2) (Fin 2) R) (p : R × R) :
@@ -235,11 +299,7 @@ theorem gl2MobiusAct_def {K : Type*} [Field K] (σ : K) (M : Matrix (Fin 2) (Fin
     (p : K × K) :
     gl2MobiusAct σ M p =
       (cliffE0 (cliffDiv (gl2MobiusNumer σ M p) (gl2MobiusDenom σ M p)),
-       cliffE1 (cliffDiv (gl2MobiusNumer σ M p) (gl2MobiusDenom σ M p))) := rfl
-
-@[simp] theorem gl2MobiusAct_sl2 {K : Type*} [Field K] (σ : K)
-    (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K) :
-    gl2MobiusAct σ g.1 p = moebiusAct σ g p := rfl
+       cliffE1 (cliffDiv (gl2MobiusNumer σ M p) (gl2MobiusDenom σ M p))) := by rfl
 
 theorem gl2MobiusAct_fst {K : Type*} [Field K] (σ : K) (M : Matrix (Fin 2) (Fin 2) K) (p : K × K) :
     (gl2MobiusAct σ M p).1 =
@@ -255,13 +315,22 @@ theorem gl2MobiusAct_snd {K : Type*} [Field K] (σ : K) (M : Matrix (Fin 2) (Fin
   simp [gl2MobiusAct_def, cliffDiv_def, cliffInv_def, gl2MobiusNumer_def, gl2MobiusDenom_def,
     cliffNormSq_def, div_eq_inv_mul, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring
 
+@[simp] theorem gl2MobiusAct_sl2 {K : Type*} [Field K] (σ : K)
+    (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K) :
+    gl2MobiusAct σ g.1 p = moebiusAct σ g p := by
+  have hdet : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
+    rw [← Matrix.det_fin_two g.1]; exact g.prop
+  ext
+  · rw [gl2MobiusAct_fst, moebiusAct_fst]; ring
+  · rw [gl2MobiusAct_snd, moebiusAct_snd, hdet, one_mul]
+
 /-- The `2 × 2` matrix representative `[[l, -m], [k, -l]]` of a self-adjoint cycle
 `c = (k, l, n, m)` with determinant `m k - l²`. -/
 def cycleRepGL2 {R : Type*} [CommRing R] (c : CycleCoeffs R) : Matrix (Fin 2) (Fin 2) R :=
   !![c.l, -c.m; c.k, -c.l]
 
 theorem cycleRepGL2_def {R : Type*} [CommRing R] (c : CycleCoeffs R) :
-    cycleRepGL2 c = !![c.l, -c.m; c.k, -c.l] := rfl
+    cycleRepGL2 c = !![c.l, -c.m; c.k, -c.l] := by rfl
 
 @[simp] theorem det_cycleRepGL2 {R : Type*} [CommRing R] (c : CycleCoeffs R) :
     (cycleRepGL2 c).det = c.m * c.k - c.l ^ 2 := by
@@ -409,25 +478,28 @@ theorem errata_lemma4_22_1_counterexample :
        ⟨1, 0, 0, -1⟩ (by norm_num) p).1.symm⟩⟩
 
 /-- Repaired polynomial and invariant characterizations of `IsFocalOrthogonal σ_c s s c c_tilde`
-when `σ_c ≠ 0` and `s² = 1` over a field of characteristic `≠ 2`:
+when `s² = 1` over any commutative ring `R` (Proposition 4.6, `parabolic1.tex:2796`):
 1. `c_tilde.n * (c.l ^ 2 + σ_c * c.n ^ 2 - c.m * c.k) + c_tilde.m * c.n * c.k -
      2 * c_tilde.l * c.n * c.l + c_tilde.k * c.m * c.n = 0` (with `+ σ_c * c.n ^ 2`);
 2. `c_tilde.n * cycleDet σ_c 1 c + c.n * cycleInnerRe σ_c 1 c c_tilde = 0` (with `cycleInnerRe σ_c`
    in place of the parabolic inner product). -/
-theorem isFocalOrthogonal_iff_poly_and_invariants {K : Type*} [Field K] [NeZero (2 : K)]
-    {σ_c s : K} (hσ : σ_c ≠ 0) (hs : s ^ 2 = 1) (c c_tilde : CycleCoeffs K) :
+theorem isFocalOrthogonal_iff_poly_and_invariants {R : Type*} [CommRing R]
+    (σ_c : R) {s : R} (hs : s ^ 2 = 1) (c c_tilde : CycleCoeffs R) :
     (IsFocalOrthogonal σ_c s s c c_tilde ↔
       c_tilde.n * (c.l ^ 2 + σ_c * c.n ^ 2 - c.m * c.k) + c_tilde.m * c.n * c.k -
         2 * c_tilde.l * c.n * c.l + c_tilde.k * c.m * c.n = 0) ∧
     (IsFocalOrthogonal σ_c s s c c_tilde ↔
       c_tilde.n * cycleDet σ_c 1 c + c.n * cycleInnerRe σ_c 1 c c_tilde = 0) := by
-  have hs_ne : s ≠ 0 := fun h0 => by rw [h0, zero_pow two_ne_zero] at hs; exact zero_ne_one hs
-  have hbase : IsFocalOrthogonal σ_c s s c c_tilde ↔ (cycleConjCoeffs σ_c s s c c_tilde).n = 0 :=
-    isSelfAdjointCycle_iff_n_eq_zero hσ hs_ne _
+  have hbase : IsFocalOrthogonal σ_c s s c c_tilde ↔ (cycleConjCoeffs σ_c s s c c_tilde).n = 0 := by
+    rw [isFocalOrthogonal_def, isSelfAdjointCycle_def]
   have hn_eq : (cycleConjCoeffs σ_c s s c c_tilde).n =
       c_tilde.n * (c.l ^ 2 + σ_c * c.n ^ 2 - c.m * c.k) + c_tilde.m * c.n * c.k -
         2 * c_tilde.l * c.n * c.l + c_tilde.k * c.m * c.n := by
-    rcases sq_eq_one_iff.mp hs with rfl | rfl <;> (simp; ring)
+    rw [cycleConjCoeffs_n]
+    linear_combination
+      (2 * (-c_tilde.l * c.l) * c.n + (c.l ^ 2 - c.m * c.k) * c_tilde.n +
+        (c.m * c_tilde.k + c_tilde.m * c.k) * c.n) * hs +
+      σ_c * c.n ^ 2 * c_tilde.n * (s ^ 2 + 1) * hs
   have hinv_eq :
       c_tilde.n * (c.l ^ 2 + σ_c * c.n ^ 2 - c.m * c.k) + c_tilde.m * c.n * c.k -
         2 * c_tilde.l * c.n * c.l + c_tilde.k * c.m * c.n =
@@ -436,9 +508,9 @@ theorem isFocalOrthogonal_iff_poly_and_invariants {K : Type*} [Field K] [NeZero 
   exact ⟨hbase.trans (by rw [hn_eq]), hbase.trans (by rw [hn_eq, hinv_eq])⟩
 
 /-- Counterexample witness for the sign `-σ_c n²` vs `+σ_c n²` and parabolic vs `σ_c` inner product
-in focal orthogonality: at `σ_c = 1, s = 1`, `c = ⟨1, 0, 1, 0⟩`, and `c_tilde = ⟨0, 0, 1, -1⟩`,
-`IsFocalOrthogonal 1 1 1 c c_tilde` holds, whereas both un-repaired expressions evaluate to
-`-2 ≠ 0`. -/
+in focal orthogonality (Proposition 4.6, `parabolic1.tex:2796`): at `σ_c = 1, s = 1`,
+`c = ⟨1, 0, 1, 0⟩`, and `c_tilde = ⟨0, 0, 1, -1⟩`, `IsFocalOrthogonal 1 1 1 c c_tilde` holds,
+whereas both un-repaired expressions evaluate to `-2 ≠ 0`. -/
 theorem errata_prop4_23_counterexample :
     let c : CycleCoeffs ℝ := ⟨1, 0, 1, 0⟩
     let c_tilde : CycleCoeffs ℝ := ⟨0, 0, 1, -1⟩
@@ -447,21 +519,24 @@ theorem errata_prop4_23_counterexample :
         2 * c_tilde.l * c.n * c.l + c_tilde.k * c.m * c.n ≠ 0 ∧
       c_tilde.n * cycleDet (1 : ℝ) 1 c + c.n * cycleInnerRe (0 : ℝ) 1 c c_tilde ≠ 0 := by
   refine ⟨?_, by norm_num, by norm_num [cycleDet_def, cycleInnerRe_eq]⟩
-  simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq]; norm_num
+  simp [isFocalOrthogonal_def, isSelfAdjointCycle_def]
+  norm_num
 
 /-- The f-ghost cycle `C^{χ(σ)}_{σ_c} R^{σ_c}_{σ_c} C^{χ(σ)}_{σ_c}` associated to a cycle `c` for
-point signature `σ` and cycle signature `σ_c`. -/
+point signature `σ` and cycle signature `σ_c` (Proposition 4.7,
+`parabolic1.tex:2814`). -/
 noncomputable def fGhostCycle (σ σ_c : ℝ) (c : CycleCoeffs ℝ) : CycleCoeffs ℝ :=
   cycleConjCoeffs σ_c (chiSign σ) σ_c c (realLineCycle ℝ)
 
 theorem fGhostCycle_def (σ σ_c : ℝ) (c : CycleCoeffs ℝ) :
-    fGhostCycle σ σ_c c = cycleConjCoeffs σ_c (chiSign σ) σ_c c (realLineCycle ℝ) := rfl
+    fGhostCycle σ σ_c c = cycleConjCoeffs σ_c (chiSign σ) σ_c c (realLineCycle ℝ) := by rfl
 
-/-- Properties of `fGhostCycle σ σ_c c` (`σ_c ∈ {-1, 1}`):
+/-- Properties of `fGhostCycle σ σ_c c` (`σ_c ∈ {-1, 1}`; Proposition 4.7, `parabolic1.tex:2814`):
 1. When `c.n ≠ 0`, `fGhostCycle σ σ_c c` and `c` have the exact same real-axis roots;
 2. when `c.k ≠ 0` and `c.n ≠ 0`, `cycleCenter (chiSign σ) (fGhostCycle σ σ_c c)` equals the
    repaired `(-σ_c)`-focus `cycleFocus (-σ_c) c`, and every line `L` (`L.k = 0`) with
-   `IsFocalOrthogonal σ_c 1 1 c L` passes through `cycleFocus (-σ_c) c`;
+   `IsFocalOrthogonal σ_c 1 1 c L` passes through `cycleFocus (-σ_c) c`
+   (Proposition 4.7(2));
 3. `IsFocalOrthogonal σ_c 1 1 c c_tilde` is equivalent to ordinary orthogonality
    `IsCycleOrthogonal σ_c 1 c_tilde (cycleConjCoeffs σ_c 1 1 c (realLineCycle ℝ))`, and the
    `(-chiSign σ)`-inversion in `fGhostCycle σ σ_c c` equals the `(-σ_c)`-inversion in
@@ -498,13 +573,13 @@ theorem fGhostCycle_properties (σ : ℝ) {σ_c : ℝ} (hσ : σ_c ^ 2 = 1) (c :
         (simp only [cycleCenter_snd, cycleFocus_snd, fGhostCycle_def, h1, cycleConjCoeffs_k,
            cycleConjCoeffs_n, realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m]
          field_simp [hk, hn]; ring)
-  · rw [(isFocalOrthogonal_iff_poly_and_invariants hσ_ne (one_pow 2) c L).1]
+  · rw [(isFocalOrthogonal_iff_poly_and_invariants σ_c (one_pow 2) c L).1]
     have hq_eq : cycleQuadric σ L (cycleFocus (-σ_c) c) =
         (c.n * c.k)⁻¹ * (L.n * (c.l ^ 2 + σ_c * c.n ^ 2 - c.m * c.k) + L.m * c.n * c.k -
           2 * L.l * c.n * c.l + L.k * c.m * c.n) := by
       rw [cycleQuadric_def, cycleFocus_def, hLk]; field_simp [hk, hn]; ring
     rw [hq_eq, mul_eq_zero]; simp [hk, hn]
-  · rw [(isFocalOrthogonal_iff_poly_and_invariants hσ_ne (one_pow 2) c c_tilde).1,
+  · rw [(isFocalOrthogonal_iff_poly_and_invariants σ_c (one_pow 2) c c_tilde).1,
       isCycleOrthogonal_iff_coeffs σ_c (one_pow 2)]
     simp only [cycleConjCoeffs_k, cycleConjCoeffs_l, cycleConjCoeffs_n, cycleConjCoeffs_m,
       realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m]
@@ -519,10 +594,11 @@ theorem fGhostCycle_properties (σ : ℝ) {σ_c : ℝ} (hσ : σ_c ^ 2 = 1) (c :
          cycleConjCoeffs_m, realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m] <;>
        ring_nf)
 
-/-- Counterexample witness for the `(-σ_c)`-focus vs `σ_c`-focus in `fGhostCycle`: for
-`σ = -1, σ_c = -1` and `c = ⟨1, 0, 1, 0⟩`, `cycleCenter (chiSign (-1)) (fGhostCycle (-1) (-1) c)`
-equals `cycleFocus 1 c = (0, 1/2) ≠ (0, -1/2) = cycleFocus (-1) c`, and the f-orthogonal horizontal
-line `L = ⟨0, 0, 1, 1⟩` (`-2 v + 1 = 0`) passes through `cycleFocus 1 c` while missing
+/-- Counterexample witness for `(-σ_c)`-focus vs `σ_c`-focus in `fGhostCycle` (Proposition 4.7(2),
+`parabolic1.tex:2825`): for `σ = -1, σ_c = -1` and
+`c = ⟨1, 0, 1, 0⟩`, `cycleCenter (chiSign (-1)) (fGhostCycle (-1) (-1) c)` equals
+`cycleFocus 1 c = (0, 1/2) ≠ (0, -1/2) = cycleFocus (-1) c`, and the f-orthogonal horizontal line
+`L = ⟨0, 0, 1, 1⟩` (`-2 v + 1 = 0`) passes through `cycleFocus 1 c` while missing
 `cycleFocus (-1) c`. -/
 theorem errata_prop4_24_counterexample :
     let c : CycleCoeffs ℝ := ⟨1, 0, 1, 0⟩
@@ -533,7 +609,7 @@ theorem errata_prop4_24_counterexample :
       cycleQuadric (-1 : ℝ) L (cycleFocus (1 : ℝ) c) = 0 ∧
       cycleQuadric (-1 : ℝ) L (cycleFocus (-1 : ℝ) c) ≠ 0 := by
   refine ⟨by ext <;> norm_num [fGhostCycle_def, chiSign_neg_one, cycleCenter_def, cycleFocus_def],
-    ?_, by simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq]; norm_num,
+    ?_, by simp [isFocalOrthogonal_def, isSelfAdjointCycle_def]; norm_num,
     by norm_num [cycleQuadric_def, cycleFocus_def], by norm_num [cycleQuadric_def, cycleFocus_def]⟩
   intro h; have h2 := congrArg Prod.snd h
   norm_num [fGhostCycle_def, chiSign_neg_one, cycleCenter_def, cycleFocus_def] at h2

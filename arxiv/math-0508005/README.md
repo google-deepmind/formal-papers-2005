@@ -1,5 +1,7 @@
 # Strongly Right Alternative Rings and Bol Loops (`arXiv:math/0508005`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Strongly Right Alternative Rings and Bol Loops* by Michael K. Kinyon,
 Kenneth Kunen, and J. D. Phillips (`arXiv:math/0508005`).
 
@@ -9,7 +11,7 @@ Kenneth Kunen, and J. D. Phillips (`arXiv:math/0508005`).
 - **Author(s)**: Michael K. Kinyon, Kenneth Kunen, and J. D. Phillips (arXiv license metadata also
   records Michael Kinyon, J. D. Phillips)
 - **Copyright**: Copyright © 2005 the authors (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/math/0508005 (`arXiv:math/0508005`; arXiv math.RA, compiled LaTeX
+- **Source**: https://arxiv.org/abs/math/0508005 (`arXiv:math/0508005v2`; arXiv math.RA, compiled LaTeX
   source revised 28 July 2005, arXiv license record 2025-09-08; no `vN` version suffix is
   present in the arXiv license record)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

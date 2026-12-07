@@ -15,20 +15,20 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Perpendicularity and Cycle Orthogonality (§5.3)
 
-This module formalizes §5.3 (lines 2649–2784) of Vladimir V. Kisil's *Erlangen Program at Large-1:
-Geometry of Invariants* (`arXiv:math/0512416`, SIGMA 6 (2010), 076) in Lean under standard Lean
-axioms:
+This module formalizes §5.3 (`parabolic1.tex:3287–3420`) of Vladimir V. Kisil's *Erlangen Program
+at Large--1: Geometry of Invariants* (`arXiv:math/0512416`, SIGMA 6 (2010), 076) in Lean under
+standard Lean axioms:
 
-1. **Definitions and basic properties (Definition 5.18)**: local-extremum perpendicularity
-   `IsLocalExtrPerp`, first-order perpendicularity `IsPerpendicular`, Fermat's implication
-   `IsLocalExtrPerp.isPerpendicular`, right-scaling invariance, non-symmetry, and failure of
-   left-scaling (`perpendicular_not_symm_and_not_scale_left`).
-2. **Tangent and cycle-orthogonality characterizations (Lemma 5.20)**: `flatLineCycle A B`, full
+1. **Definitions and basic properties (Definition 5.5, Remark 5.6)**: local-extremum
+   perpendicularity `IsLocalExtrPerp`, first-order perpendicularity `IsPerpendicular`, Fermat's
+   implication `IsLocalExtrPerp.isPerpendicular`, right-scaling invariance, non-symmetry, and
+   failure of left-scaling (`perpendicular_not_symm_and_not_scale_left`).
+2. **Tangent and cycle-orthogonality characterizations (Lemma 5.6)**: `flatLineCycle A B`, full
    `IsLocalExtrPerp` and `IsPerpendicular` equivalences for `lengthFromCenterSq` (coupled with
    `IsCycleOrthogonal σ_r 1 (flatLineCycle A B) c`) and `lengthFromFocusSq` in both parabolic
    (`σ_r = 0`) and non-parabolic (`σ_r ^ 2 = 1`) regimes (coupled with `IsFocalOrthogonal (-σ_r)`
    and `errata_lemma5_20_focal_counterexample`).
-3. **Explicit perpendicular vectors across all four metric families (Lemma 5.21)**:
+3. **Explicit perpendicular vectors across all four metric families (Lemma 5.7)**:
    - `ephDistSq`: `ephPerpVec`, `ephPencilFactor`, `isPerpendicular_ephDistSq_iff`,
      `isLocalExtrPerp_ephDistSq_of_mul_eq_one`, general second-derivative sufficiency
      `isLocalExtrPerp_of_hasDerivAt_second`, `errata_lemma5_21_1_counterexample`, and the
@@ -38,7 +38,7 @@ axioms:
      `errata_lemma5_21_3_counterexample`;
    - `lengthFromFocusSq`: `isPerpendicular_lengthFromFocusSq_explicit` and
      `errata_lemma5_21_4_counterexample`.
-4. **Elliptic, parabolic, and hyperbolic geometric specializations (Lemma 5.22)**:
+4. **Elliptic, parabolic, and hyperbolic geometric specializations (Lemma 5.8, Remark 5.7)**:
    `isPerpendicular_elliptic_same_sig`, `isPerpendicular_parabolic_focus` (with Euclidean
    angle-bisection equivalence and `errata_lemma5_22p_counterexample`), and
    `isPerpendicular_hyperbolic_same_sig` (with unit-bisector characterization along `u = ±v` and
@@ -46,23 +46,23 @@ axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-math_0512416».IsLocalExtrPerp`, `Papers.«arxiv-math_0512416».IsPerpendicular`,
-  `Papers.«arxiv-math_0512416».flatLineCycle`, `Papers.«arxiv-math_0512416».ephPerpVec`.
-- `Papers.«arxiv-math_0512416».isPerpendicular_lengthFromCenterSq_and_orthogonal`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_lengthFromFocusSq_and_focalOrthogonal`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_ephDistSq_iff`,
-  `Papers.«arxiv-math_0512416».isLocalExtrPerp_ephDistSq_of_mul_eq_one`,
-  `Papers.«arxiv-math_0512416».isLocalExtrPerp_of_hasDerivAt_second`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_parabolicDistSq_iff`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_lengthFromCenterSq_explicit`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_lengthFromFocusSq_explicit`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_elliptic_same_sig`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_parabolic_focus`,
-  `Papers.«arxiv-math_0512416».isPerpendicular_hyperbolic_same_sig`.
+- `Papers.arxiv_math_0512416.IsLocalExtrPerp`, `Papers.arxiv_math_0512416.IsPerpendicular`,
+  `Papers.arxiv_math_0512416.flatLineCycle`, `Papers.arxiv_math_0512416.ephPerpVec`.
+- `Papers.arxiv_math_0512416.isPerpendicular_lengthFromCenterSq_and_orthogonal`,
+  `Papers.arxiv_math_0512416.isPerpendicular_lengthFromFocusSq_and_focalOrthogonal`,
+  `Papers.arxiv_math_0512416.isPerpendicular_ephDistSq_iff`,
+  `Papers.arxiv_math_0512416.isLocalExtrPerp_ephDistSq_of_mul_eq_one`,
+  `Papers.arxiv_math_0512416.isLocalExtrPerp_of_hasDerivAt_second`,
+  `Papers.arxiv_math_0512416.isPerpendicular_parabolicDistSq_iff`,
+  `Papers.arxiv_math_0512416.isPerpendicular_lengthFromCenterSq_explicit`,
+  `Papers.arxiv_math_0512416.isPerpendicular_lengthFromFocusSq_explicit`,
+  `Papers.arxiv_math_0512416.isPerpendicular_elliptic_same_sig`,
+  `Papers.arxiv_math_0512416.isPerpendicular_parabolic_focus`,
+  `Papers.arxiv_math_0512416.isPerpendicular_hyperbolic_same_sig`.
 
 ## Source correspondence
 
-- `sigma10-076.tex`, §5.3 (lines 2649–2784).
+- `parabolic1.tex`, §5.3 (Section 5.3, lines 3287–3420).
 
 ## Formalization notes
 
@@ -122,24 +122,31 @@ private lemma isLocalExtr_of_sub_eq_sq_mul {f H : ℝ → ℝ} {C : ℝ}
 
 /-- Local-extremum perpendicularity of directed segment `AB` to direction vector `w` with respect
 to a squared distance or length `dSq`, requiring `t ↦ dSq A (B + t • w)` to have a local extremum
-at `t = 0`. -/
+at `t = 0` (Definition 5.5, `parabolic1.tex:3295`). -/
 def IsLocalExtrPerp (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) (A B w : ℝ × ℝ) : Prop :=
   IsLocalExtr (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0
 theorem isLocalExtrPerp_def (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) (A B w : ℝ × ℝ) :
     IsLocalExtrPerp dSq A B w ↔
       IsLocalExtr (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0 := by rfl
 
-/-- First-order perpendicularity `deriv (fun t => dSq A (B + t • w)) 0 = 0` of `AB` to `w`. -/
+/-- First-order perpendicularity `HasDerivAt (fun t => dSq A (B + t • w)) 0 0` of `AB` to `w`
+(Definition 5.5, `parabolic1.tex:3295`), requiring differentiability at `t = 0` so
+poles/singularities cannot satisfy perpendicularity via `deriv = 0`. -/
 def IsPerpendicular (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) (A B w : ℝ × ℝ) : Prop :=
-  deriv (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0 = 0
+  HasDerivAt (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0 0
 theorem isPerpendicular_def (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) (A B w : ℝ × ℝ) :
     IsPerpendicular dSq A B w ↔
-      deriv (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0 = 0 := by rfl
+      HasDerivAt (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0 0 := by rfl
 
-/-- Local-extremum perpendicularity implies first-order perpendicularity by Fermat's theorem. -/
+/-- Local-extremum perpendicularity implies first-order perpendicularity at differentiable
+points by Fermat's theorem (Definition 5.5, `parabolic1.tex:3295`). -/
 theorem IsLocalExtrPerp.isPerpendicular {dSq : ℝ × ℝ → ℝ × ℝ → ℝ} {A B w : ℝ × ℝ}
-    (h : IsLocalExtrPerp dSq A B w) : IsPerpendicular dSq A B w := by
-  rw [isLocalExtrPerp_def] at h; rw [isPerpendicular_def]; exact h.deriv_eq_zero
+    (h : IsLocalExtrPerp dSq A B w)
+    (hd : DifferentiableAt ℝ (fun t : ℝ => dSq A (B.1 + t * w.1, B.2 + t * w.2)) 0) :
+    IsPerpendicular dSq A B w := by
+  rw [isLocalExtrPerp_def] at h; rw [isPerpendicular_def]
+  convert hd.hasDerivAt using 1
+  exact h.deriv_eq_zero.symm
 
 private lemma isLocalExtrPerp_scale_right_imp (dSq : ℝ × ℝ → ℝ × ℝ → ℝ) (A B w : ℝ × ℝ)
     (r : ℝ) (h : IsLocalExtrPerp dSq A B w) :
@@ -168,9 +175,21 @@ theorem isPerpendicular_scale_right_iff (dSq : ℝ × ℝ → ℝ × ℝ → ℝ
     IsPerpendicular dSq A B (r * w.1, r * w.2) ↔ IsPerpendicular dSq A B w := by
   rw [isPerpendicular_def, isPerpendicular_def]
   set f : ℝ → ℝ := fun s => dSq A (B.1 + s * w.1, B.2 + s * w.2)
-  rw [show (fun t : ℝ => dSq A (B.1 + t * (r * w.1), B.2 + t * (r * w.2))) = fun t => f (r * t)
-      from funext fun t => by dsimp only [f]; congr 1; ext <;> ring,
-    deriv_comp_mul_left r f 0, mul_zero, smul_eq_mul, mul_eq_zero, or_iff_right hr]
+  have hcomp : ∀ (k : ℝ) (g : ℝ → ℝ), HasDerivAt g 0 0 →
+      HasDerivAt (fun t : ℝ => g (k * t)) 0 0 := fun k g hg => by
+    have hk : HasDerivAt (fun t : ℝ => k * t) k 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).const_mul k
+    have hg0 : HasDerivAt g 0 (k * 0) := by simpa [mul_zero] using hg
+    have h1 : HasDerivAt (fun t : ℝ => g (k * t)) (0 * k) 0 := hg0.comp 0 hk
+    simpa [zero_mul] using h1
+  constructor
+  · intro h
+    have h' := hcomp r⁻¹ (fun t => f (r * t)) (by
+      convert h using 1; funext t; dsimp only [f]; congr 1; ext <;> ring)
+    convert h' using 1; funext s; simp [mul_inv_cancel_left₀ hr]
+  · intro h
+    have h' := hcomp r f h
+    convert h' using 1; funext t; dsimp only [f]; congr 1; ext <;> ring
 
 /-- Exact directional derivative of `lengthFromCenterSq σ σ_r σ_c` along `t ↦ B + t • w`. -/
 theorem hasDerivAt_lengthFromCenterSq_line (σ σ_r σ_c : ℝ) (A B w : ℝ × ℝ) :
@@ -197,7 +216,8 @@ private lemma isLocalExtrPerp_lengthFromCenterSq_iff (σ σ_r σ_c : ℝ) (A B w
       funext fun t => by rw [lengthFromCenterSq_def]; ring,
     isLocalExtr_quad_iff, mul_eq_zero, or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0)]
 
-/-- Non-symmetry and non-left-linearity of perpendicularity in the upper half-plane:
+/-- Non-symmetry and non-left-linearity of perpendicularity in the upper half-plane (Remark 5.6,
+`parabolic1.tex:3302`):
 1. At basepoint `A = (0, 1)`, `v₁ = (1, 0)` is perpendicular (in both `IsLocalExtrPerp` and
    `IsPerpendicular`) to `v₂ = (-1, 1)` under `lengthFromCenterSq 0 1 0`, whereas `v₂` is not
    perpendicular to `v₁`.
@@ -217,13 +237,19 @@ theorem perpendicular_not_symm_and_not_scale_left :
     rw [isLocalExtrPerp_def]; refine Or.inl (Filter.Eventually.of_forall fun t => ?_)
     simp only [dSq, lengthFromCenterSq_def, A, v₁, v₂]; nlinarith [sq_nonneg t]
   have hn1 : ¬ IsPerpendicular dSq A (A.1 + v₂.1, A.2 + v₂.2) v₁ := by
-    rw [isPerpendicular_def, (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₁).deriv]
-    norm_num [A, v₁, v₂]
+    rw [isPerpendicular_def]; intro h0
+    have h1 := h0.unique (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₁)
+    norm_num [A, v₁, v₂] at h1
   have hn2 : ¬ IsPerpendicular dSq A (A.1 + 2 * v₁.1, A.2 + 2 * v₁.2) v₂ := by
-    rw [isPerpendicular_def, (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₂).deriv]
-    norm_num [A, v₁, v₂]
-  exact ⟨by norm_num [A], by norm_num [A, v₁], by norm_num [A, v₂], hextr, hextr.isPerpendicular,
-    hn1, fun h => hn1 h.isPerpendicular, hn2, fun h => hn2 h.isPerpendicular⟩
+    rw [isPerpendicular_def]; intro h0
+    have h1 := h0.unique (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₂)
+    norm_num [A, v₁, v₂] at h1
+  exact ⟨by norm_num [A], by norm_num [A, v₁], by norm_num [A, v₂], hextr,
+    hextr.isPerpendicular (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₂).differentiableAt,
+    hn1, fun h => hn1 (h.isPerpendicular
+      (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₁).differentiableAt),
+    hn2, fun h => hn2 (h.isPerpendicular
+      (hasDerivAt_lengthFromCenterSq_line 0 1 0 A _ v₂).differentiableAt)⟩
 
 /-- Flat cycle (`k = 0`) representing the straight line through `A` and `B`. -/
 def flatLineCycle (A B : ℝ × ℝ) : CycleCoeffs ℝ :=
@@ -241,10 +267,11 @@ theorem cycleQuadric_flatLineCycle_endpoints (σ : ℝ) (A B : ℝ × ℝ) :
     cycleQuadric σ (flatLineCycle A B) A = 0 ∧ cycleQuadric σ (flatLineCycle A B) B = 0 := by
   constructor <;> (rw [cycleQuadric_def]; simp; ring)
 
-/-- Centre-perpendicularity and cycle orthogonality: for `σ_r ^ 2 = 1` and
-`c = cycleFromCenter σ σ_r A B`, both `IsLocalExtrPerp` and `IsPerpendicular` for
-`lengthFromCenterSq` coincide with tangency of `w` to `c` at `B`, `c` passes through `B` with
-`σ_r`-centre `A`, and `flatLineCycle A B` is `σ_r`-orthogonal to `c`. -/
+/-- Centre-perpendicularity and cycle orthogonality (Lemma 5.6,
+`parabolic1.tex:3318`): for `σ_r ^ 2 = 1` and `c = cycleFromCenter σ σ_r A B`, both
+`IsLocalExtrPerp` and `IsPerpendicular` for `lengthFromCenterSq` coincide with tangency of `w` to
+`c` at `B`, `c` passes through `B` with `σ_r`-centre `A`, and `flatLineCycle A B` is
+`σ_r`-orthogonal to `c`. -/
 theorem isPerpendicular_lengthFromCenterSq_and_orthogonal (σ σ_r σ_c : ℝ) (hσr : σ_r ^ 2 = 1)
     (A B w : ℝ × ℝ) :
     let c := cycleFromCenter σ σ_r A B
@@ -260,8 +287,10 @@ theorem isPerpendicular_lengthFromCenterSq_and_orthogonal (σ σ_r σ_c : ℝ) (
   have hextr := isLocalExtrPerp_lengthFromCenterSq_iff σ σ_r σ_c A B w
   have hperp : IsPerpendicular (lengthFromCenterSq σ σ_r σ_c) A B w ↔
       (B.1 - A.1) * w.1 + (σ_r * A.2 - σ * B.2) * w.2 = 0 := by
-    rw [isPerpendicular_def, (hasDerivAt_lengthFromCenterSq_line σ σ_r σ_c A B w).deriv,
-      mul_eq_zero, or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0)]
+    have hd := hasDerivAt_lengthFromCenterSq_line σ σ_r σ_c A B w
+    rw [isPerpendicular_def]
+    exact ⟨fun h0 => by have h := h0.unique hd; linarith,
+      fun h0 => by convert hd using 1; linarith⟩
   have htan : cycleTangentAt σ c B (B.1 + w.1, B.2 + w.2) =
       (B.1 - A.1) * w.1 + (σ_r * A.2 - σ * B.2) * w.2 := by
     rw [cycleTangentAt_def]; dsimp only [c]; rw [cycleFromCenter_def]
@@ -375,9 +404,9 @@ private lemma isLocalExtrPerp_lengthFromFocusSq_parabolic_iff (σ σ_c sign : �
   obtain ⟨hp_d, hf_d⟩ := hasDerivAt_lengthFromFocusSq_parabolic_line σ σ_c sign hv w
   constructor
   · intro hextr
-    have hp := hextr.isPerpendicular
-    rw [isPerpendicular_def, hf_d.deriv, div_eq_zero_iff, or_iff_left hsub, mul_eq_zero,
-      mul_eq_zero, or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac] at hp
+    have hp := hf_d.unique (hextr.isPerpendicular hf_d.differentiableAt)
+    rw [div_eq_zero_iff, or_iff_left hsub, mul_eq_zero, mul_eq_zero,
+      or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac] at hp
     exact hp
   · intro h0
     set P : ℝ → ℝ := fun t => focalParamParabolic σ A (B.1 + t * w.1, B.2 + t * w.2)
@@ -435,9 +464,8 @@ private lemma isLocalExtrPerp_lengthFromFocusSq_nonparabolic_iff (σ : ℝ) {σ_
     hasDerivAt_lengthFromFocusSq_nonparabolic_line σ hσr hsign hrad w
   constructor
   · intro hextr
-    have hp := hextr.isPerpendicular
-    rw [isPerpendicular_def, hf_d.deriv, div_eq_zero_iff,
-      or_iff_left (mul_ne_zero hsign_ne hrt_ne), mul_eq_zero, mul_eq_zero,
+    have hp := hf_d.unique (hextr.isPerpendicular hf_d.differentiableAt)
+    rw [div_eq_zero_iff, or_iff_left (mul_ne_zero hsign_ne hrt_ne), mul_eq_zero, mul_eq_zero,
       or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac] at hp
     exact hp
   · intro h0
@@ -493,7 +521,8 @@ private lemma isLocalExtrPerp_lengthFromFocusSq_nonparabolic_iff (σ : ℝ) {σ_
 
 /-- Focus-perpendicularity, tangency to `cycleFromFocus`, and `(-σ_r)`-focal orthogonality of
 `flatLineCycle A B` in both the parabolic (`σ_r = 0`) and non-parabolic (`σ_r ^ 2 = 1`) regimes,
-tightly coupling `c = cycleFromFocus σ A B p` to the focal parameter `p` of `lengthFromFocusSq`. -/
+tightly coupling `c = cycleFromFocus σ A B p` to the focal parameter `p` of `lengthFromFocusSq`
+(Lemma 5.6, `parabolic1.tex:3318`). -/
 theorem isPerpendicular_lengthFromFocusSq_and_focalOrthogonal (σ σ_r σ_c sign : ℝ)
     (A B w : ℝ × ℝ) :
     (B.2 ≠ A.2 →
@@ -542,16 +571,17 @@ theorem isPerpendicular_lengthFromFocusSq_and_focalOrthogonal (σ σ_r σ_c sign
     have hn0 : (cycleConjCoeffs 0 1 1 c (flatLineCycle A B)).n = 0 := by
       simpa only [neg_zero] using hconj_n 0 p hsat.1
     have hfo : IsFocalOrthogonal 0 1 1 c (flatLineCycle A B) := by
-      rw [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq,
-        realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m, hn0]
-      ring
+      rw [isFocalOrthogonal_def, isSelfAdjointCycle_def]; exact hn0
     have hextr := isLocalExtrPerp_lengthFromFocusSq_parabolic_iff σ σ_c sign hv hfac w
     have hperp : IsPerpendicular (lengthFromFocusSq σ 0 σ_c sign) A B w ↔
         (B.1 - A.1) * w.1 - (σ * B.2 + p) * w.2 = 0 := by
-      rw [isPerpendicular_def,
-        (hasDerivAt_lengthFromFocusSq_parabolic_line σ σ_c sign hv w).2.deriv,
-        div_eq_zero_iff, or_iff_left (sub_ne_zero.mpr hv), mul_eq_zero, mul_eq_zero,
-        or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac]
+      have hd := (hasDerivAt_lengthFromFocusSq_parabolic_line σ σ_c sign hv w).2
+      rw [isPerpendicular_def]; constructor
+      · intro h0; have h := hd.unique h0
+        rw [div_eq_zero_iff, or_iff_left (sub_ne_zero.mpr hv), mul_eq_zero, mul_eq_zero,
+          or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac] at h
+        exact h
+      · intro h0; convert hd using 1; rw [h0]; ring
     exact ⟨hquad_inc p, fun hp => (hsat.2 hp).1, hn0, hfo, hextr.trans (by rw [htan]),
       hperp.trans (by rw [htan]), by rw [htan]⟩
   · intro p c hfac
@@ -559,19 +589,20 @@ theorem isPerpendicular_lengthFromFocusSq_and_focalOrthogonal (σ σ_r σ_c sign
     have hn0 : (cycleConjCoeffs (-σ_r) 1 1 c (flatLineCycle A B)).n = 0 :=
       hconj_n σ_r p hsat.1
     have hfo : IsFocalOrthogonal (-σ_r) 1 1 c (flatLineCycle A B) := by
-      rw [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq,
-        realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m, hn0]
-      ring
+      rw [isFocalOrthogonal_def, isSelfAdjointCycle_def]; exact hn0
     have hsign_ne : sign ≠ 0 := fun h0 => by simp [h0] at hsign
     have hrt_ne : Real.sqrt (σ_r * (B.1 - A.1) ^ 2 + (B.2 - A.2) ^ 2 - σ * σ_r * B.2 ^ 2) ≠ 0 :=
       (Real.sqrt_pos.mpr hrad).ne'
     have hextr := isLocalExtrPerp_lengthFromFocusSq_nonparabolic_iff σ hσr hsign hrad hfac w
     have hperp : IsPerpendicular (lengthFromFocusSq σ σ_r σ_c sign) A B w ↔
         (B.1 - A.1) * w.1 - (σ * B.2 + p) * w.2 = 0 := by
-      rw [isPerpendicular_def,
-        (hasDerivAt_lengthFromFocusSq_nonparabolic_line σ hσr hsign hrad w).2.deriv,
-        div_eq_zero_iff, or_iff_left (mul_ne_zero hsign_ne hrt_ne), mul_eq_zero, mul_eq_zero,
-        or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac]
+      have hd := (hasDerivAt_lengthFromFocusSq_nonparabolic_line σ (σ_c := σ_c) hσr hsign hrad w).2
+      rw [isPerpendicular_def]; constructor
+      · intro h0; have h := hd.unique h0
+        rw [div_eq_zero_iff, or_iff_left (mul_ne_zero hsign_ne hrt_ne), mul_eq_zero, mul_eq_zero,
+          or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0), or_iff_right hfac] at h
+        exact h
+      · intro h0; convert hd using 1; rw [h0]; ring
     exact ⟨hquad_inc p, fun hp => (hsat.2 hp).1, hfo, hextr.trans (by rw [htan]),
       hperp.trans (by rw [htan]), by rw [htan]⟩
 
@@ -611,14 +642,13 @@ theorem errata_lemma5_20_focal_counterexample :
     rw [htan_iff, hp]; norm_num [A, B, w]
   refine ⟨by norm_num [A], by norm_num [B], hq, hfc (by rw [hp]; exact one_ne_zero),
     hextr_iff.mpr htan0, htan0, hfo, ?_, ?_, ?_⟩ <;>
-  · rw [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq]
+  · rw [isFocalOrthogonal_def, isSelfAdjointCycle_def]
     simp only [c, L, p, hp, cycleFromFocus_def, flatLineCycle_k, flatLineCycle_l, flatLineCycle_n,
-      flatLineCycle_m, cycleConjCoeffs_k, cycleConjCoeffs_l, cycleConjCoeffs_n, cycleConjCoeffs_m,
-      realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m, A, B]
+      flatLineCycle_m, cycleConjCoeffs_n]
     norm_num
 
-/-- Repaired explicit perpendicular vector `(-K₁, K₂)` to `AB` for `ephDistSq σ σ_c` at `B`, where
-`A = (u, v)` and `B = (u', v')`. -/
+/-- Repaired explicit perpendicular vector `(-K₁, K₂)` to `AB` for `ephDistSq σ σ_c` at `B`,
+where `A = (u, v)` and `B = (u', v')` (Lemma 5.7(1), `parabolic1.tex:3343`). -/
 def ephPerpVec (σ σ_c : ℝ) (A B : ℝ × ℝ) : ℝ × ℝ :=
   (-(σ * (A.2 - B.2) ^ 3 - (A.1 - B.1) ^ 2 * (A.2 + B.2 * (1 - 2 * σ * σ_c))),
    σ_c * (A.1 - B.1) ^ 3 - (A.1 - B.1) * (A.2 - B.2) * (-2 * B.2 + (A.2 + B.2) * σ_c * σ))
@@ -702,7 +732,8 @@ theorem hasDerivAt_ephDistSq_line (σ σ_c : ℝ) {A B : ℝ × ℝ}
     ephPerpVec_fst, ephPerpVec_snd]
   field_simp [hD]; ring
 
-/-- Explicit `ephDistSq`-perpendicularity characterization via `ephPerpVec σ σ_c A B`. -/
+/-- Explicit `ephDistSq`-perpendicularity characterization via `ephPerpVec σ σ_c A B`
+(Lemma 5.7(1), `parabolic1.tex:3343`). -/
 theorem isPerpendicular_ephDistSq_iff (σ σ_c : ℝ) {A B : ℝ × ℝ}
     (hD : (A.1 - B.1) ^ 2 * σ_c - (A.2 - B.2) ^ 2 ≠ 0) (w : ℝ × ℝ) :
     (IsPerpendicular (ephDistSq σ σ_c) A B w ↔
@@ -716,9 +747,14 @@ theorem isPerpendicular_ephDistSq_iff (σ σ_c : ℝ) {A B : ℝ × ℝ}
   have hiff : ∀ v : ℝ × ℝ, IsPerpendicular (ephDistSq σ σ_c) A B v ↔
       ephPencilFactor σ σ_c A B = 0 ∨
         (ephPerpVec σ σ_c A B).2 * v.1 - (ephPerpVec σ σ_c A B).1 * v.2 = 0 := fun v => by
-    rw [isPerpendicular_def, (hasDerivAt_ephDistSq_line σ σ_c hD v).deriv, mul_eq_zero,
-      div_eq_zero_iff, or_iff_left (pow_ne_zero 2 hD), mul_eq_zero,
-      or_iff_right (by norm_num : (-2 : ℝ) ≠ 0)]
+    have hd := hasDerivAt_ephDistSq_line σ σ_c hD v
+    rw [isPerpendicular_def]; constructor
+    · intro h0; have h := hd.unique h0
+      rw [mul_eq_zero, div_eq_zero_iff, or_iff_left (pow_ne_zero 2 hD), mul_eq_zero,
+        or_iff_right (by norm_num : (-2 : ℝ) ≠ 0)] at h
+      exact h
+    · intro h0; convert hd using 1
+      rcases h0 with hF | hvec <;> [rw [hF]; rw [hvec]] <;> ring
   refine ⟨hiff w, fun r => (hiff _).mpr (Or.inr (by ring)), fun hF hne => ?_⟩
   have hor : (ephPerpVec σ σ_c A B).2 ≠ 0 ∨ -(ephPerpVec σ σ_c A B).1 ≠ 0 := by
     by_contra hall; push Not at hall; apply hne; ext <;> [linarith [hall.2]; exact hall.1]
@@ -727,7 +763,8 @@ theorem isPerpendicular_ephDistSq_iff (σ σ_c : ℝ) {A B : ℝ × ℝ}
       (-(ephPerpVec σ σ_c A B).1) * w.2 by ring, ortho_vec_iff hor]
   simp only [neg_neg]
 
-/-- Same-signature (`σ * σ_c = 1`) local-extremum perpendicularity for `ephDistSq σ σ_c`:
+/-- Same-signature (`σ * σ_c = 1`) local-extremum perpendicularity for `ephDistSq σ σ_c`
+(Lemma 5.7(1), `parabolic1.tex:3343`):
 `IsLocalExtrPerp (ephDistSq σ σ_c) A B w ↔ (A.1 - B.1) * w.1 - σ * (A.2 - B.2) * w.2 = 0`. -/
 theorem isLocalExtrPerp_ephDistSq_of_mul_eq_one {σ σ_c : ℝ} (hσσ : σ * σ_c = 1) (A B w : ℝ × ℝ) :
     IsLocalExtrPerp (ephDistSq σ σ_c) A B w ↔
@@ -848,7 +885,10 @@ theorem errata_lemma5_21_1_counterexample :
       (printed 1 (-1) (0, 2) (3, 1)) := by
     rw [(isPerpendicular_ephDistSq_iff 1 (-1) hD2 (printed 1 (-1) (0, 2) (3, 1))).1,
       ephPencilFactor_def, ephPerpVec_fst, ephPerpVec_snd]; dsimp only [printed]; norm_num
-  exact ⟨hp1, hn1, fun h => hn1 h.isPerpendicular, hp2, hn2, fun h => hn2 h.isPerpendicular⟩
+  exact ⟨hp1, hn1,
+    fun h => hn1 (h.isPerpendicular (hasDerivAt_ephDistSq_line (-1) (-1) hD1 _).differentiableAt),
+    hp2, hn2,
+    fun h => hn2 (h.isPerpendicular (hasDerivAt_ephDistSq_line 1 (-1) hD2 _).differentiableAt)⟩
 
 /-- Counterexample showing that for mixed-signature `ephDistSq 1 0`, first-order perpendicularity
 `IsPerpendicular` along `w = ephPerpVec 1 0 A B` can occur at a strict cubic inflection point
@@ -915,8 +955,10 @@ theorem errata_lemma5_21_1_localExtr_counterexample :
       linarith
   exact ⟨by norm_num [A], by norm_num [B], hD, hF, hw, hperp, hdiff, hnot_extr⟩
 
-/-- Galilean perpendicularity for `parabolicDistSq`: when `A.1 ≠ B.1`, both `IsPerpendicular` and
-`IsLocalExtrPerp` hold iff `w` is vertical (`w = (0, s)`). -/
+/-- Galilean perpendicularity for `parabolicDistSq` (Lemma 5.7(2), `parabolic1.tex:3356`; Remark
+5.7,
+`parabolic1.tex:3407`): when `A.1 ≠ B.1`, both `IsPerpendicular` and `IsLocalExtrPerp` hold iff
+`w` is vertical (`w = (0, s)`). -/
 theorem isPerpendicular_parabolicDistSq_iff (A B w : ℝ × ℝ) :
     (IsPerpendicular parabolicDistSq A B w ↔ (A.1 - B.1) * w.1 = 0) ∧
       (A.1 ≠ B.1 →
@@ -928,18 +970,24 @@ theorem isPerpendicular_parabolicDistSq_iff (A B w : ℝ × ℝ) :
         fun t => (A.1 - (B.1 + t * w.1)) ^ 2 from funext fun t => parabolicDistSq_def _ _]
     convert ((hasDerivAt_lin_zero B.1 w.1).const_sub A.1).pow 2 using 1; ring
   have hiff : IsPerpendicular parabolicDistSq A B w ↔ (A.1 - B.1) * w.1 = 0 := by
-    rw [isPerpendicular_def, hd.deriv, mul_eq_zero, mul_eq_zero,
-      or_iff_right (by norm_num : (-2 : ℝ) ≠ 0), ← mul_eq_zero]
+    rw [isPerpendicular_def]; constructor
+    · intro h0; have h := hd.unique h0
+      rw [mul_eq_zero, mul_eq_zero, or_iff_right (by norm_num : (-2 : ℝ) ≠ 0),
+        ← mul_eq_zero] at h
+      exact h
+    · intro h0; convert hd using 1; linear_combination 2 * h0
   refine ⟨hiff, fun hne => ?_⟩
   have hp_iff : IsPerpendicular parabolicDistSq A B w ↔ ∃ s : ℝ, w = (0, s) := by
     rw [hiff, mul_eq_zero, or_iff_right (sub_ne_zero.mpr hne)]
     exact ⟨fun hw1 => ⟨w.2, Prod.ext hw1 rfl⟩, fun ⟨s, hs⟩ => by simp [hs]⟩
-  refine ⟨hp_iff, ⟨fun hextr => hp_iff.mp hextr.isPerpendicular, fun ⟨s, hs⟩ => ?_⟩⟩
+  refine ⟨hp_iff, ⟨fun hextr => hp_iff.mp (hextr.isPerpendicular hd.differentiableAt),
+    fun ⟨s, hs⟩ => ?_⟩⟩
   rw [isLocalExtrPerp_def, hs]
   exact Or.inl (Filter.Eventually.of_forall fun t => by simp [parabolicDistSq_def])
 
 /-- Explicit `lengthFromCenterSq`-perpendicularity in both `IsLocalExtrPerp` and
-`IsPerpendicular`: multiples of `(σ_r v - σ v', u - u')`. -/
+`IsPerpendicular` (Lemma 5.7(3), `parabolic1.tex:3343`): multiples of
+`(σ_r v - σ v', u - u')`. -/
 theorem isPerpendicular_lengthFromCenterSq_explicit (σ σ_r σ_c : ℝ) (A B w : ℝ × ℝ) :
     ((IsLocalExtrPerp (lengthFromCenterSq σ σ_r σ_c) A B w ↔
         (A.1 - B.1) * w.1 + (σ * B.2 - σ_r * A.2) * w.2 = 0) ∧
@@ -963,9 +1011,10 @@ theorem isPerpendicular_lengthFromCenterSq_explicit (σ σ_r σ_c : ℝ) (A B w 
     (isLocalExtrPerp_lengthFromCenterSq_iff σ σ_r σ_c A B v).trans (heq v)
   have hperp : ∀ v : ℝ × ℝ, IsPerpendicular (lengthFromCenterSq σ σ_r σ_c) A B v ↔
       (A.1 - B.1) * v.1 + (σ * B.2 - σ_r * A.2) * v.2 = 0 := fun v => by
-    rw [isPerpendicular_def, (hasDerivAt_lengthFromCenterSq_line σ σ_r σ_c A B v).deriv,
-      mul_eq_zero, or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0)]
-    exact heq v
+    have hd := hasDerivAt_lengthFromCenterSq_line σ σ_r σ_c A B v
+    rw [isPerpendicular_def]
+    exact ⟨fun h0 => by have h := h0.unique hd; linarith,
+      fun h0 => by convert hd using 1; linarith⟩
   refine ⟨⟨hextr w, hperp w⟩,
     fun r => ⟨(hextr _).mpr (by ring), (hperp _).mpr (by ring)⟩, fun hne => ?_⟩
   have hvec := ortho_vec_iff (x := w.1) (y := w.2) hne
@@ -990,11 +1039,15 @@ theorem errata_lemma5_21_3_counterexample :
   have hn : ¬ IsPerpendicular (lengthFromCenterSq (-1) (-1) (-1)) A B w_printed := by
     rw [(isPerpendicular_lengthFromCenterSq_explicit (-1) (-1) (-1) A B w_printed).1.2]
     norm_num [A, B, w_printed]
-  exact ⟨by norm_num [A], by norm_num [B], he, he.isPerpendicular, hn,
-    fun h => hn h.isPerpendicular⟩
+  exact ⟨by norm_num [A], by norm_num [B], he,
+    he.isPerpendicular (hasDerivAt_lengthFromCenterSq_line (-1) (-1) (-1) A B _).differentiableAt,
+    hn, fun h => hn (h.isPerpendicular
+      (hasDerivAt_lengthFromCenterSq_line (-1) (-1) (-1) A B _).differentiableAt)⟩
 
-/-- Explicit `lengthFromFocusSq`-perpendicularity in both `IsLocalExtrPerp` and `IsPerpendicular`:
-multiples of `(-(σ v' + p), u - u')` in both `σ_r = 0` and `σ_r ^ 2 = 1` regimes. -/
+/-- Explicit `lengthFromFocusSq`-perpendicularity in both `IsLocalExtrPerp` and `IsPerpendicular`
+(Lemma 5.7(4),
+`parabolic1.tex:3365`): multiples of `(-(σ v' + p), u - u')` in both `σ_r = 0` and `σ_r ^ 2 = 1`
+regimes. -/
 theorem isPerpendicular_lengthFromFocusSq_explicit (σ σ_r σ_c sign : ℝ) (A B w : ℝ × ℝ) :
     (B.2 ≠ A.2 →
       let p := focalParamParabolic σ A B
@@ -1066,10 +1119,19 @@ theorem errata_lemma5_21_4_counterexample :
       (by dsimp only; rw [hp₁]; norm_num) (Or.inl (by norm_num))).2]
     rintro ⟨r, hr⟩; obtain ⟨h1, h2⟩ := Prod.mk.inj hr
     dsimp only [w₁_pr, p₁] at h1 h2; rw [hp₁] at h1; linarith
-  exact ⟨hok0, hok0.isPerpendicular, hno0, fun h => hno0 h.isPerpendicular,
-    hok1, hok1.isPerpendicular, hno1, fun h => hno1 h.isPerpendicular⟩
+  exact ⟨hok0, hok0.isPerpendicular
+      (hasDerivAt_lengthFromFocusSq_parabolic_line 0 1 1 (by norm_num) _).2.differentiableAt,
+    hno0, fun h => hno0 (h.isPerpendicular
+      (hasDerivAt_lengthFromFocusSq_parabolic_line 0 1 1 (by norm_num) _).2.differentiableAt),
+    hok1, hok1.isPerpendicular
+      (hasDerivAt_lengthFromFocusSq_nonparabolic_line 0 (one_pow 2) (one_pow 2)
+        (by norm_num) _).2.differentiableAt,
+    hno1, fun h => hno1 (h.isPerpendicular
+      (hasDerivAt_lengthFromFocusSq_nonparabolic_line 0 (one_pow 2) (one_pow 2)
+        (by norm_num) _).2.differentiableAt)⟩
 
-/-- Elliptic same-signature specialization (`σ = -1, σ_c = -1`): `u * u' + v * v' = 0`. -/
+/-- Elliptic same-signature specialization (`σ = -1, σ_c = -1`): `u * u' + v * v' = 0`
+(Lemma 5.8(e), `parabolic1.tex:3382`). -/
 theorem isPerpendicular_elliptic_same_sig (A : ℝ × ℝ) (u v u' v' : ℝ) :
     (IsPerpendicular (ephDistSq (-1) (-1)) A (A.1 + u, A.2 + v) (u', v') ↔
       u * u' + v * v' = 0) ∧
@@ -1088,15 +1150,18 @@ theorem isPerpendicular_elliptic_same_sig (A : ℝ × ℝ) (u v u' v' : ℝ) :
       (2 * (u * u' + v * v')) 0 := by rw [hfn]; exact hasDerivAt_quad_zero _ _ _
   have hp_iff : IsPerpendicular (ephDistSq (-1) (-1)) A (A.1 + u, A.2 + v) (u', v') ↔
       u * u' + v * v' = 0 := by
-    rw [isPerpendicular_def]; dsimp only
-    rw [hd.deriv, mul_eq_zero, or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0)]
+    rw [isPerpendicular_def]; dsimp only; constructor
+    · intro h0; have h := h0.unique hd; linarith
+    · intro h0; convert hd using 1; linarith
   exact ⟨hp_iff, hextr'⟩
 
 /-- Parabolic focus-perpendicularity (`σ = 0, σ_r = 1, σ_c = 1, sign = 1`) for `A.2 ≠ 0` and
-`(u, v) ≠ (0, 0)`: `focalParam 0 1 1 A B = √(u² + v²) - v`, both `IsLocalExtrPerp` and
-`IsPerpendicular` hold iff `u' * u - v' * (√(u² + v²) - v) = 0`, which is equivalent to the
-Euclidean angle-bisection relation `(u' * u + v' * v) / √(u² + v²) = v'` (so `(u', v')` bisects
-the Euclidean angle between `AB = (u, v)` and the vertical direction `(0, 1)`). -/
+`(u, v) ≠ (0, 0)` (Lemma 5.8(p), Eq. (5.12),
+Lemma 5.8, `parabolic1.tex:3392`): `focalParam 0 1 1 A B = √(u² + v²) - v`, both
+`IsLocalExtrPerp` and `IsPerpendicular` hold iff `u' * u - v' * (√(u² + v²) - v) = 0`, which is
+equivalent to the Euclidean angle-bisection relation `(u' * u + v' * v) / √(u² + v²) = v'` (so
+`(u', v')` bisects the Euclidean angle between `AB = (u, v)` and the vertical direction `(0, 1)`).
+-/
 theorem isPerpendicular_parabolic_focus {A : ℝ × ℝ} (hA : A.2 ≠ 0) {u v : ℝ}
     (huv : (u, v) ≠ (0, 0)) (u' v' : ℝ) :
     let B : ℝ × ℝ := (A.1 + u, A.2 + v)
@@ -1147,10 +1212,10 @@ theorem errata_lemma5_22p_counterexample :
     refine div_ne_zero (by norm_num) (Real.sqrt_pos.mpr (by norm_num)).ne'
   exact ⟨hextr, by norm_num, hne⟩
 
-/-- Hyperbolic same-signature specialization (`σ = 1, σ_c = 1`, repairing `σ_c = -1`):
-both `IsPerpendicular` and `IsLocalExtrPerp` for `ephDistSq 1 1` hold iff `u' * u - v' * v = 0`,
-which for nonzero `(u, v)` and `(u', v')` characterizes Euclidean bisection by lines parallel to
-`u = ±v`. -/
+/-- Hyperbolic same-signature specialization (`σ = 1, σ_c = 1`, repairing `σ_c = -1`; Lemma 5.8(h),
+`parabolic1.tex:3382`): both `IsPerpendicular` and `IsLocalExtrPerp` for
+`ephDistSq 1 1` hold iff `u' * u - v' * v = 0`, which for nonzero `(u, v)` and `(u', v')`
+characterizes Euclidean bisection by lines parallel to `u = ±v`. -/
 theorem isPerpendicular_hyperbolic_same_sig (A : ℝ × ℝ) (u v u' v' : ℝ) :
     (IsPerpendicular (ephDistSq 1 1) A (A.1 + u, A.2 + v) (u', v') ↔ u' * u - v' * v = 0) ∧
     (IsLocalExtrPerp (ephDistSq 1 1) A (A.1 + u, A.2 + v) (u', v') ↔ u' * u - v' * v = 0) ∧
@@ -1176,8 +1241,9 @@ theorem isPerpendicular_hyperbolic_same_sig (A : ℝ × ℝ) (u v u' v' : ℝ) :
       (2 * (u' * u - v' * v)) 0 := by rw [hfn]; exact hasDerivAt_quad_zero _ _ _
   have hp_iff : IsPerpendicular (ephDistSq 1 1) A (A.1 + u, A.2 + v) (u', v') ↔
       u' * u - v' * v = 0 := by
-    rw [isPerpendicular_def]; dsimp only
-    rw [hd.deriv, mul_eq_zero, or_iff_right (two_ne_zero : (2 : ℝ) ≠ 0)]
+    rw [isPerpendicular_def]; dsimp only; constructor
+    · intro h0; have h := h0.unique hd; linarith
+    · intro h0; convert hd using 1; linarith
   refine ⟨hp_iff, hextr', fun huv huv' => ?_⟩
   intro r₁ r₂
   have hpos1 : 0 < u ^ 2 + v ^ 2 := by
@@ -1249,8 +1315,10 @@ theorem errata_lemma5_22h_counterexample :
   have hn_0 : ¬ IsPerpendicular (ephDistSq 1 (-1)) (0, 0) (2, 1) (u', v') := by
     rw [(isPerpendicular_ephDistSq_iff 1 (-1) hD_0 (u', v')).1, ephPencilFactor_def,
       ephPerpVec_fst, ephPerpVec_snd]; dsimp only [u', v']; norm_num
-  exact ⟨by norm_num [u, v, u', v'], hn_up, fun h => hn_up h.isPerpendicular,
-    hn_0, fun h => hn_0 h.isPerpendicular⟩
+  exact ⟨by norm_num [u, v, u', v'], hn_up,
+    fun h => hn_up (h.isPerpendicular (hasDerivAt_ephDistSq_line 1 (-1) hD_up _).differentiableAt),
+    hn_0,
+    fun h => hn_0 (h.isPerpendicular (hasDerivAt_ephDistSq_line 1 (-1) hD_0 _).differentiableAt)⟩
 
 end PerpendicularityAndOrthogonality
 end Papers.arxiv_math_0512416

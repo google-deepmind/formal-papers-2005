@@ -65,7 +65,7 @@ namespace Papers.arxiv_math_0512416
 
 section Compactification
 
-/-- Zero-radius cycle at infinity `Z_∞ = (0, 0, 0, 1)` (the irregular point of `Q`). -/
+/-- Zero-radius cycle at infinity `Z_∞ = (0, 0, 0, 1)` (Definition 7.1, `parabolic1.tex:3689`). -/
 def zeroRadiusCycleInf (R : Type*) [CommRing R] : CycleCoeffs R := ⟨0, 0, 0, 1⟩
 theorem zeroRadiusCycleInf_def (R : Type*) [CommRing R] :
     zeroRadiusCycleInf R = ⟨0, 0, 0, 1⟩ := by rfl
@@ -82,13 +82,14 @@ theorem zeroRadiusCycleInf_ne_zero (R : Type*) [CommRing R] [Nontrivial R] :
 @[simp] theorem cycleQuadric_zeroRadiusCycleInf {R : Type*} [CommRing R] (σ : R) (p : R × R) :
     cycleQuadric σ (zeroRadiusCycleInf R) p = 1 := by simp [cycleQuadric_def]
 
-/-- Projective zero-radius cycle at infinity `[0 : 0 : 0 : 1] ∈ ℙ³(K)`. -/
+/-- Projective zero-radius cycle at infinity `[0 : 0 : 0 : 1] ∈ ℙ³(K)` (Definition 7.1). -/
 def projZeroRadiusCycleInf (K : Type*) [Field K] : ProjCycle K :=
   Projectivization.mk K (zeroRadiusCycleInf K) (zeroRadiusCycleInf_ne_zero K)
 theorem projZeroRadiusCycleInf_def (K : Type*) [Field K] : projZeroRadiusCycleInf K =
     Projectivization.mk K (zeroRadiusCycleInf K) (zeroRadiusCycleInf_ne_zero K) := by rfl
 
-/-- The projective zero-radius cycle at infinity has empty point locus in `K × K`. -/
+/-- The projective zero-radius cycle at infinity has empty point locus (Definition 7.1,
+`parabolic1.tex:3689`). -/
 @[simp] theorem projCycleLocus_projZeroRadiusCycleInf {K : Type*} [Field K] (σ : K) :
     projCycleLocus σ (projZeroRadiusCycleInf K) = ∅ := by
   ext p; rw [projZeroRadiusCycleInf_def, mem_projCycleLocus_iff_mk]; simp
@@ -176,7 +177,8 @@ noncomputable def stereographicProj (q : ℝ × ℝ × ℝ) : ℝ × ℝ :=
 theorem stereographicProj_def (q : ℝ × ℝ × ℝ) :
     stereographicProj q = (q.1 / (1 + q.2.2), q.2.1 / (1 + q.2.2)) := by rfl
 
-/-- Bijectivity and hyperplane-cycle correspondence for the stereographic quadric model. -/
+/-- Bijectivity and hyperplane-cycle correspondence for the stereographic quadric model
+(Lemma 7.1, `parabolic1.tex:3696,3750`). -/
 theorem stereographic_quadric_correspondence (σ : ℝ) :
     (∀ p : ℝ × ℝ, 1 + p.1 ^ 2 - σ * p.2 ^ 2 ≠ 0 → stereographicLift σ p ∈ ephQuadricSurface σ ∧
       1 + (stereographicLift σ p).2.2 ≠ 0 ∧ stereographicProj (stereographicLift σ p) = p) ∧
@@ -329,13 +331,15 @@ private lemma cliffMatAct_mul_aux {K : Type*} [Field K] {σ : K}
       (cliffE0 (cliffMatCliff A (cliffMatAct B p)), cliffE1 (cliffMatCliff A (cliffMatAct B p)))
     rw [hcliff]⟩
 
-/-- Elliptic invariance of the upper half-plane: `SL(2, ℝ)` preserves `{p | 0 < p.2}`. -/
+/-- Elliptic invariance of the upper half-plane (Lemma 7.2, `parabolic1.tex:3772`): `SL(2, ℝ)`
+preserves `{p | 0 < p.2}`. -/
 theorem moebiusAct_elliptic_upperHalfPlane (g : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (p : ℝ × ℝ) (hp : 0 < p.2) : 0 < (moebiusAct (-1 : ℝ) g p).2 := by
   have hden := cliffNormSq_moebiusDenom_pos_of_neg (by norm_num : (-1 : ℝ) < 0) g hp
   rw [cliffNormSq_moebiusDenom] at hden; rw [moebiusAct_snd]; exact div_pos hp hden
 
-/-- Parabolic invariance of the upper half-plane away from `g₁₀ u + g₁₁ = 0`. -/
+/-- Parabolic invariance of the upper half-plane away from `g₁₀ u + g₁₁ = 0` (Lemma 7.2,
+`parabolic1.tex:3772`). -/
 theorem moebiusAct_parabolic_upperHalfPlane (g : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (p : ℝ × ℝ) (hp : 0 < p.2) (hden : g.1 1 0 * p.1 + g.1 1 1 ≠ 0) :
     0 < (moebiusAct (0 : ℝ) g p).2 := by
@@ -518,7 +522,8 @@ theorem mem_hypUpperHalfCover_hypDoubleAct_iff (g : Matrix.SpecialLinearGroup (F
 private lemma kOrbitCycle_eq_tuple (σ t : ℝ) : kOrbitCycle σ t = ⟨1, 0, (t⁻¹ - σ * t) / 2, 1⟩ :=
   rfl
 
-/-- Double-cover properties of hyperbolic `K`-orbits and the disjoint boundary real axes. -/
+/-- Double-cover properties of hyperbolic `K`-orbits and the disjoint boundary real axes
+(Remark 7.1(1), `parabolic1.tex:3912,3921`). -/
 theorem hypDoubleCover_kOrbit_and_realAxes (v : ℝ) :
     kOrbitCycle 1 (-v⁻¹) = kOrbitCycle 1 v ∧
     focalLength (kOrbitCycle 1 (-v⁻¹)) = focalLength (kOrbitCycle 1 v) ∧
@@ -565,7 +570,8 @@ private lemma cliffMatAct_antiDiag_apply {σ : ℝ}
          cliffNormSq (c * planeVec ℝ σ p + d)) := by
   rw [cliffMatAct_eq_div, cliffMatNumer, cliffMatDenom_def, h00, h01, h10, h11]
 
-/-- Elliptic/hyperbolic Cayley matrix `C = [[1, -e₁], [σ e₁, 1]]` in `M₂(Cl(σ))`. -/
+/-- Elliptic/hyperbolic Cayley matrix `C = [[1, -e₁], [σ e₁, 1]]` in `M₂(Cl(σ))`
+(Eq. (8.1), `parabolic1.tex:3963,3968`). -/
 def cayleyMat (σ : ℝ) : Matrix (Fin 2) (Fin 2) (EPHClifford ℝ σ) := !![1, -e₁ ℝ σ; σ • e₁ ℝ σ, 1]
 theorem cayleyMat_def (σ : ℝ) : cayleyMat σ = !![1, -e₁ ℝ σ; σ • e₁ ℝ σ, 1] := by rfl
 
@@ -595,7 +601,8 @@ def cayleyDenom (σ : ℝ) (p : ℝ × ℝ) : EPHClifford ℝ σ := cliffMatDeno
 theorem cayleyDenom_def (σ : ℝ) (p : ℝ × ℝ) : cayleyDenom σ p = cliffMatDenom (cayleyMat σ) p :=
   by rfl
 
-/-- Point-space Cayley transform `w ↦ (w - e₁) (σ e₁ w + 1)⁻¹` on `ℝ^σ`. -/
+/-- Point-space Cayley transform `w ↦ (w - e₁) (σ e₁ w + 1)⁻¹` on `ℝ^σ`
+(Eq. (8.1), `parabolic1.tex:3968`). -/
 noncomputable def cayleyAct (σ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := cliffMatAct (cayleyMat σ) p
 theorem cayleyAct_def (σ : ℝ) (p : ℝ × ℝ) : cayleyAct σ p = cliffMatAct (cayleyMat σ) p := by rfl
 
@@ -616,7 +623,8 @@ private lemma planeVec_cayley {σ : ℝ} (hσ : σ ^ 2 = 1) (b : Bool) (p : ℝ 
         simp [cliffMatNumer, cliffMatDenom_def, cayleyMat_def, cayleyInvMat_def])
 
 /-- Explicit rational formulas, basepoint `(0, 1) ↦ (0, 0)`, round-trip inversion, and
-`(u'² - σ v'²) + σ = 4 σ v / ((v + 1)² - σ u²)` for `cayleyAct` (`σ² = 1`). -/
+`(u'² - σ v'²) + σ = 4 σ v / ((v + 1)² - σ u²)` for `cayleyAct` (`σ² = 1`,
+Eq. (8.1)). -/
 theorem cayleyAct_properties {σ : ℝ} (hσ : σ ^ 2 = 1) :
     (∀ p : ℝ × ℝ, cayleyAct σ p = (2 * p.1 / ((p.2 + 1) ^ 2 - σ * p.1 ^ 2),
       (p.2 ^ 2 - σ * p.1 ^ 2 - 1) / ((p.2 + 1) ^ 2 - σ * p.1 ^ 2))) ∧
@@ -717,7 +725,8 @@ noncomputable def sl2ToSU11 (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
 theorem sl2ToSU11_def (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
     sl2ToSU11 g = !![su11Alpha g, su11Beta g; star (su11Beta g), star (su11Alpha g)] := by rfl
 
-/-- Elliptic `g_C` Clifford formula `[[f, h], [-h, f]] / 2` and `SL(2, ℝ) ≅ SU(1, 1)` bridge. -/
+/-- Elliptic `g_C` Clifford formula `[[f, h], [-h, f]] / 2` and `SL(2, ℝ) ≅ SU(1, 1)` bridge
+(Eq. (8.3), `parabolic1.tex:3999`). -/
 theorem cayley_elliptic_su11_bridge :
     (∀ g : Matrix.SpecialLinearGroup (Fin 2) ℝ,
       let f := algebraMap ℝ (EPHClifford ℝ (-1)) (g.1 0 0 + g.1 1 1) -
@@ -782,8 +791,8 @@ theorem cayley_elliptic_su11_bridge :
       (simp [cliffMatNumer, cliffMatDenom_def, w, z', su11Alpha, su11Beta,
         RCLike.star_def, smul_eq_mul, div_eq_inv_mul]; ring)
 
-/-- Exact hyperbolic `g_C = (1/2) C g C̃` formula (`f = (a + d) + (b + c) e₁ e₀`,
-`h = (a - d) e₁ + (b - c) e₀`), contrasted with `(1/2) C̃ g C` carrying swapped signs. -/
+/-- Hyperbolic `g_C = (1/2) C g C̃` formula (Eq. (8.5)), contrasted with
+`(1/2) C̃ g C` carrying swapped signs. -/
 theorem cayleyConjSL2_hyperbolic_eq (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
     (let f := algebraMap ℝ (EPHClifford ℝ 1) (g.1 0 0 + g.1 1 1) +
         (g.1 0 1 + g.1 1 0) • (e₁ ℝ 1 * e₀ ℝ 1)
@@ -829,7 +838,8 @@ theorem errata_eq_cayley_hyp_counterexample :
   rw [(cayleyConjSL2_hyperbolic_eq g).1] at h00
   simp [M_pr, f_pr, show g.1 0 1 = 1 from rfl, show g.1 1 0 = 0 from rfl] at h00; norm_num at h00
 
-/-- Diagonalization of `subgroupK` under elliptic Cayley and `subgroupA'` under hyperbolic. -/
+/-- Diagonalization of `subgroupK` under elliptic Cayley and `subgroupA'` under hyperbolic
+(Eq. (8.4)). -/
 theorem cayley_diagonalizations (ϕ τ : ℝ) :
     (let u_neg := algebraMap ℝ (EPHClifford ℝ (-1)) (Real.cos ϕ) -
         Real.sin ϕ • (e₁ ℝ (-1) * e₀ ℝ (-1))
@@ -862,7 +872,8 @@ private lemma cliffMatAct_diag_even {σ c₀ c₁ : ℝ} (hσ : σ ^ 2 = 1) (p :
   refine Prod.ext ?_ ?_ <;> (rcases sq_eq_one_iff.mp hσ with rfl | rfl <;>
     (simp [w, cliffMatNumer, cliffMatDenom_def, smul_eq_mul]; ring))
 
-/-- Elliptic Cayley unit-circle / unit-disk correspondence and `SL(2, ℝ)` transitivity. -/
+/-- Lemma 8.1 (Eq. (8.6), Eq. (8.7)): elliptic Cayley
+unit-circle / unit-disk correspondence and `SL(2, ℝ)` transitivity. -/
 theorem cayley_elliptic_unitDisk_and_transitivity :
     (∀ u : ℝ, lengthFromCenterSq (-1) (-1) (-1) (0, 0) (cayleyAct (-1) (u, 0)) = 1 ∧
       cayleyAct (-1) (u, 0) ≠ (0, 1)) ∧
@@ -997,8 +1008,8 @@ private lemma cayleyConjSL2_hyp_weylJ :
     apply planeVec_cliffMatAct_of_re_e01_zero <;>
       (rw [hj]; simp [cliffMatNumer, cliffMatDenom_def])⟩
 
-/-- Hyperbolic Cayley unit-circle correspondence and global `SL(2, ℝ)` transitivity on both
-`{u'² - v'² = -1}` (from `(0, 1)`) and its complement `{u'² - v'² ≠ -1}` (from `(0, 0)`). -/
+/-- Lemma 8.1 (Eq. (8.8)): hyperbolic Cayley unit-circle correspondence and
+global `SL(2, ℝ)` transitivity on `{u'² - v'² = -1}` and `{u'² - v'² ≠ -1}`. -/
 theorem cayley_hyperbolic_unitCircle_and_transitivity :
     (∀ u : ℝ, u ^ 2 ≠ 1 → lengthFromCenterSq 1 1 1 (0, 0) (cayleyAct 1 (u, 0)) = -1) ∧
     (∀ (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (p' : ℝ × ℝ),
@@ -1218,7 +1229,7 @@ end EllipticAndHyperbolicCayley
 
 section ParabolicCayley
 
-/-- Parabolic Cayley matrix `C_{σ_c} = [[1, -e₁], [σ_c e₁, 1]]` in `M₂(Cl(0))`. -/
+/-- Parabolic Cayley matrix `C_{σ_c} = [[1, -e₁], [σ_c e₁, 1]]` (Eq. (8.9)). -/
 def parabCayleyMat (σ_c : ℝ) : Matrix (Fin 2) (Fin 2) (EPHClifford ℝ 0) :=
   !![1, -e₁ ℝ 0; σ_c • e₁ ℝ 0, 1]
 theorem parabCayleyMat_def (σ_c : ℝ) :
@@ -1255,7 +1266,7 @@ theorem parabCayleyInvAct_def (σ_c : ℝ) (p' : ℝ × ℝ) :
   exact Prod.ext (by simp [cliffNormSq_def]) (by simp [cliffNormSq_def]; ring)
 
 /-- Matrix invertibility, unit denominator norm, global polynomial bijection, and downward unit
-shift along the `V`-axis for `parabCayleyAct`. -/
+shift along the `V`-axis for `parabCayleyAct` (Eq. (8.9)). -/
 theorem parabCayleyAct_properties (σ_c : ℝ) (p p' : ℝ × ℝ) :
     parabCayleyMat σ_c * parabCayleyInvMat σ_c = 1 ∧
     parabCayleyInvMat σ_c * parabCayleyMat σ_c = 1 ∧
@@ -1268,7 +1279,8 @@ theorem parabCayleyAct_properties (σ_c : ℝ) (p p' : ℝ × ℝ) :
    by simp [cliffMatDenom_def, parabCayleyMat_def, cliffNormSq_def],
    Prod.ext (by simp) (by simp; ring), Prod.ext (by simp) (by simp; ring), by simp⟩
 
-/-- Parabolic unit-disk characterization via `p`-length squared from `(0, -σ_c / 2)`. -/
+/-- Lemma 8.2(1) (Eq. (8.10), Eq. (8.11)): parabolic unit disk via
+`e`-centre `(0, -σ_c / 2)`. -/
 theorem parabCayley_unitDisk_eCenter {σ_c : ℝ} (hσc : σ_c ^ 2 = 1) (p p' : ℝ × ℝ) :
     lengthFromCenterSq 0 (-1) 0 (0, -σ_c / 2) p' = p'.1 ^ 2 + σ_c * p'.2 ∧
     lengthFromCenterSq 0 (-1) 0 (0, -σ_c / 2) (parabCayleyAct σ_c p) * (-σ_c) = 1 - p.2 ∧
@@ -1290,7 +1302,8 @@ private lemma focalParam_parab_vertical (σ_c y₀ v₀ sign : ℝ) :
   rw [show (1 : ℝ) * (0 - 0) ^ 2 + (v₀ - 1 - σ_c * 0 ^ 2 - y₀) ^ 2 -
       0 * 1 * (v₀ - 1 - σ_c * 0 ^ 2) ^ 2 = (v₀ - 1 - y₀) ^ 2 by ring, Real.sqrt_sq_eq_abs]; ring
 
-/-- Parabolic unit-disk characterization from the `h`-focus `(0, -1 - σ_c / 4)`. -/
+/-- Lemma 8.2(2) (Eq. (8.12), Eq. (8.13)): parabolic unit disk via
+`h`-focus `(0, -1 - σ_c / 4)`. -/
 theorem parabCayley_unitDisk_hFocus :
     (∀ {σ_c : ℝ}, σ_c ^ 2 = 1 → ∀ u : ℝ,
       focalParam 0 1 (-σ_c) (0, -1 - σ_c / 4) (parabCayleyAct σ_c (u, 0)) = -σ_c / 2 ∧
@@ -1341,7 +1354,8 @@ theorem errata_lemma8_2_2_counterexample : (0 : ℝ) < (0, (1 / 4 : ℝ)).2 ∧
       focalParam_parab_vertical]; norm_num
   exact ⟨by norm_num, h1, by rw [h1]; norm_num, h2, by rw [h2]; norm_num⟩
 
-/-- Parabolic unit-disk characterization from the `p`-focus `(0, -1)`. -/
+/-- Lemma 8.2(3) (Eq. (8.14), Eq. (8.15)): parabolic unit disk via
+`p`-focus `(0, -1)`. -/
 theorem parabCayley_unitDisk_pFocus :
     (∀ (sign : ℝ) (p' : ℝ × ℝ), lengthFromFocusSq 0 0 0 sign (0, -1) p' = p'.1 ^ 2 / (p'.2 + 1)) ∧
     (∀ {σ_c u : ℝ}, σ_c ^ 2 = 1 → u ≠ 0 →
@@ -1403,8 +1417,8 @@ noncomputable def parabNOrbitCycle (σ_c v₀ : ℝ) : CycleCoeffs ℝ := ⟨σ_
 theorem parabNOrbitCycle_def (σ_c v₀ : ℝ) :
     parabNOrbitCycle σ_c v₀ = ⟨σ_c, 0, -1 / 2, 1 - v₀⟩ := by rfl
 
-/-- Concentric `N`-orbits under `P_{σ_c}` with `e`-centres `(0, 1 / 2)` (`P_e`), `(0, ∞)` (`k = 0`
-straight lines in `P_p`), and `(0, -1 / 2)` (`P_h`). -/
+/-- Lemma 8.3: concentric `N`-orbits under `P_{σ_c}` with
+`e`-centres `(0, 1 / 2)` (`P_e`), `(0, ∞)` (`k = 0` lines in `P_p`), and `(0, -1 / 2)` (`P_h`). -/
 theorem parabCayley_nOrbits_concentric (σ_c v₀ u : ℝ) :
     cycleQuadric 0 (parabNOrbitCycle σ_c v₀)
         (parabCayleyAct σ_c (moebiusAct 0 (subgroupN u) (0, v₀))) = 0 ∧
@@ -1415,8 +1429,8 @@ theorem parabCayley_nOrbits_concentric (σ_c v₀ u : ℝ) :
    by rw [cycleCenter_def, parabNOrbitCycle_def]; norm_num, rfl,
    by rw [cycleCenter_def, parabNOrbitCycle_def]; norm_num⟩
 
-/-- `N'`-orbits in `P_{σ_c}` lie on parabolas `⟨v₀ / u₀² - σ_c, 0, 1 / 2, -1⟩` with constant
-`l_{f_p}`-length squared `u₀² / (v₀ - σ_c * u₀²)` from `(0, -1)`. -/
+/-- Lemma 8.4: `N'`-orbits in `P_{σ_c}` lie on parabolas
+`⟨v₀ / u₀² - σ_c, 0, 1 / 2, -1⟩` with constant `l_{f_p}`-length² `u₀² / (v₀ - σ_c * u₀²)`. -/
 theorem parabCayley_nPrimeOrbits_pFocus_equidistant (σ_c : ℝ) {u₀ v₀ ν : ℝ} (hu₀ : u₀ ≠ 0)
     (hden : 1 - ν * u₀ ≠ 0) :
     let q := parabCayleyAct σ_c (moebiusAct 0 (subgroupN' ν) (u₀, v₀))
@@ -1437,7 +1451,8 @@ theorem parabCayley_nPrimeOrbits_pFocus_equidistant (σ_c : ℝ) {u₀ v₀ ν :
   refine ⟨hq, by rw [hq, cycleQuadric_def]; dsimp; field_simp [hu₀, hden]; ring, fun _ => ?_⟩
   rw [parabCayley_unitDisk_pFocus.1, hq]; dsimp; field_simp [hden]; ring
 
-/-- Degeneracy and invertibility of Cayley candidate matrices `[[1, e₁], [± σ e₁, 1]]`. -/
+/-- Degeneracy and invertibility of Cayley candidate matrices `[[1, e₁], [± σ e₁, 1]]`
+(Remark 8.2). -/
 theorem cayleyCandidate_mul_conj (σ sign : ℝ) :
     let M : Matrix (Fin 2) (Fin 2) (EPHClifford ℝ σ) := !![1, e₁ ℝ σ; (sign * σ) • e₁ ℝ σ, 1]
     let M_adj : Matrix (Fin 2) (Fin 2) (EPHClifford ℝ σ) :=

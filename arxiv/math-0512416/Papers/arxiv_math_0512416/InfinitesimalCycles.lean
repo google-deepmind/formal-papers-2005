@@ -371,7 +371,8 @@ end HyperrealAsymptotics
 
 section InfinitesimalRadiusCycles
 
-/-- A cycle over `ℝ*` is an infinitesimal-radius cycle if `cycleDet σ_c s c` is infinitesimal. -/
+/-- A cycle over `ℝ*` is an infinitesimal-radius cycle if `cycleDet σ_c s c` is infinitesimal
+(Definition 6.1, `parabolic1.tex:3437`). -/
 def IsInfinitesimalRadiusCycle (σ_c s : ℝ*) (c : CycleCoeffs ℝ*) : Prop :=
   IsInfinitesimal (cycleDet σ_c s c)
 
@@ -379,7 +380,7 @@ theorem isInfinitesimalRadiusCycle_def (σ_c s : ℝ*) (c : CycleCoeffs ℝ*) :
     IsInfinitesimalRadiusCycle σ_c s c ↔ IsInfinitesimal (cycleDet σ_c s c) := by rfl
 
 /-- Parameter `n` of the canonical infinitesimal-radius cycle with `σ_r`-focus `(u₀, v₀)` and
-squared `σ_c`-radius `-ε²`. -/
+squared `σ_c`-radius `-ε²` (Eq. (6.2), `parabolic1.tex:3452`). -/
 def infCycleN (σ_c σ_r v₀ : ℝ) : ℝ* :=
   if σ_r = σ_c then Hyperreal.epsilon ^ 2 / (2 * (v₀ : ℝ*))
   else ((v₀ : ℝ*) -
@@ -393,7 +394,8 @@ theorem infCycleN_def (σ_c σ_r v₀ : ℝ) :
         hyperrealSqrt ((v₀ : ℝ*) ^ 2 - ((σ_r : ℝ*) - (σ_c : ℝ*)) * Hyperreal.epsilon ^ 2)) /
         ((σ_r : ℝ*) - (σ_c : ℝ*)) := by rfl
 
-/-- Canonical `k`-normalized infinitesimal-radius cycle `⟨1, u₀, n, u₀² + 2 n v₀ - σ_r n²⟩`. -/
+/-- Canonical `k`-normalized infinitesimal-radius cycle `⟨1, u₀, n, u₀² + 2 n v₀ - σ_r n²⟩`
+(Definition 6.1, Eq. (6.1), `parabolic1.tex:3437,3446`). -/
 def infCycle (σ_c σ_r : ℝ) (p₀ : ℝ × ℝ) : CycleCoeffs ℝ* :=
   let n := infCycleN σ_c σ_r p₀.2
   ⟨1, p₀.1, n, (p₀.1 : ℝ*) ^ 2 + 2 * n * p₀.2 - σ_r * n ^ 2⟩
@@ -412,7 +414,8 @@ theorem infCycle_def (σ_c σ_r : ℝ) (p₀ : ℝ × ℝ) :
       σ_r * infCycleN σ_c σ_r p₀.2 ^ 2 := by rfl
 
 /-- Radicand positivity, conjugate formula, quadratic equation, and `Θ(ε²)` / `O(ε⁴)` asymptotics
-of `infCycleN σ_c σ_r v₀` for `0 < v₀`. -/
+of `infCycleN σ_c σ_r v₀` for `0 < v₀` (Lemma 6.1, Eq. (6.2),
+`parabolic1.tex:3442,3452`). -/
 theorem infCycleN_asymptotics (σ_c σ_r : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀) :
     let Δ : ℝ* := (v₀ : ℝ*) ^ 2 - ((σ_r : ℝ*) - (σ_c : ℝ*)) * Hyperreal.epsilon ^ 2
     let n : ℝ* := infCycleN σ_c σ_r v₀
@@ -460,7 +463,9 @@ theorem infCycleN_asymptotics (σ_c σ_r : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀) 
     convert hn_err using 2; push_cast; rw [div_eq_inv_mul]
   exact ⟨hΔ_pos, hn_conj, hquad, hn_pos, hn_err, hn_same⟩
 
-/-- Focus, exact squared radius `-ε²`, and `Θ(ε²)` focal length of `infCycle σ_c σ_r (u₀, v₀)`. -/
+/-- Focus, exact squared radius `-ε²`, and `Θ(ε²)` focal length of `infCycle σ_c σ_r (u₀, v₀)`
+(Definition 6.1, Lemma 6.1, Eq. (6.1), Eq. (6.2),
+`parabolic1.tex:3437,3442,3446,3452`). -/
 theorem infCycle_properties (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀) :
     let c := infCycle σ_c σ_r (u₀, v₀)
     cycleFocus (σ_r : ℝ*) c = pointToHyperreal (u₀, v₀) ∧
@@ -565,7 +570,8 @@ theorem hyperrealLengthFromFocusSq_def (σ σ_r σ_c sign : ℝ*) (y y' : ℝ* �
         else hyperrealFocalParam σ σ_r sign y y'
       (σ_r - σ_c) * p ^ 2 - 2 * y.2 * p := by rfl
 
-/-- Parabolic vertical-ray parameterization (`O(ε⁴)` / `O(ε³)`) and exact `-ε²` squared
+/-- Parabolic vertical-ray parameterization (Lemma 6.2, Eq. (6.3),
+`parabolic1.tex:3484,3489`): `O(ε⁴)` / `O(ε³)` point expansion and exact `-ε²` squared
 `σ_c`-length from the `σ_r`-focus `(u₀, v₀)` along `infCycle σ_c σ_r (u₀, v₀)`. -/
 theorem infCycle_parabolic_points (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀) (u : ℝ) :
     let n := infCycleN σ_c σ_r v₀
@@ -731,8 +737,9 @@ private lemma infCycle_transform_k_l (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ 
     (hk_diff.isInfinitesimal (by omega))
   rw [abs_of_pos (sq_pos_of_ne_zero hP)] at hk_ge; exact ⟨hk_ge, hk_ne⟩
 
-/-- `SL(2, ℝ)`-conjugation invariance of `infCycle`: exact `σ_c`-determinant `-ε²` (`Θ(ε²)`) for
-every `g ∈ SL(2, ℝ)`, and `Θ(ε²)` squared `σ_c`-radius whenever `g₁₀ u₀ + g₁₁ ≠ 0`. -/
+/-- `SL(2, ℝ)`-conjugation invariance of `infCycle` (Lemma 6.3,
+`parabolic1.tex:3517`): exact `σ_c`-determinant `-ε²` (`Θ(ε²)`) for every `g ∈ SL(2, ℝ)`, and
+`Θ(ε²)` squared `σ_c`-radius whenever `g₁₀ u₀ + g₁₁ ≠ 0`. -/
 theorem infCycle_sl2_invariance (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
     let c_img := transformCycleCoeffs (infCycle σ_c σ_r (u₀, v₀)) (sl2ToHyperreal g)
@@ -795,11 +802,11 @@ theorem cycleConjCoeffs_infinitesimal_invariance (σ_c s₁ : ℝ*) {s : ℝ*} (
     rw [pow_zero, mul_one, ← sq] at hC; exact hinf.mul_of_bdd_left ⟨C, hC⟩
   · rw [hdet, sq]; simpa using (hbdd.mul hbdd).mul hO
 
-/-- Orthogonality (`c ⊥ d`) and focal orthogonality (`d ⊣ c` and `c ⊣ d`) between
-`c = infCycle σ_c σ_r (u₀, v₀)` (`0 < v₀`) and a standard cycle `d : CycleCoeffs ℝ`:
-1. `cycleInnerRe` and (for `d.n ≠ 0`) `(cycleConjCoeffs _ 1 1 d c).n / d.n` equal
-   `cycleQuadric 0 d (u₀, 0) + O(ε²)`;
-2. `(2 v₀ / ε²) * (cycleConjCoeffs _ 1 1 c d).n` equals `cycleQuadric 0 d (u₀, v₀) + O(ε²)`. -/
+/-- Orthogonality and focal orthogonality of infinitesimal-radius cycles (Lemma 6.4,
+Eq. (6.4), `parabolic1.tex:3543,3558,3562`): for
+`c = infCycle σ_c σ_r (u₀, v₀)` (`0 < v₀`) and `d : CycleCoeffs ℝ`, `cycleInnerRe` and
+`(cycleConjCoeffs _ 1 1 d c).n / d.n` equal `cycleQuadric 0 d (u₀, 0) + O(ε²)`, while
+`(2 v₀ / ε²) * (cycleConjCoeffs _ 1 1 c d).n` equals `cycleQuadric 0 d (u₀, v₀) + O(ε²)`. -/
 theorem infCycle_orthogonality_and_fOrthogonality (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀)
     (d : CycleCoeffs ℝ) :
     let c := infCycle σ_c σ_r (u₀, v₀)
@@ -884,8 +891,9 @@ end InfinitesimalRadiusCycles
 
 section InfinitesimalConformality
 
-/-- Pointwise infinitesimal conformality of `g ∈ SL(2, ℝ)` at `p₀` with respect to length from the
-`σ_r`-focus and `σ_c`-radius in point-space signature `σ`. -/
+/-- Pointwise infinitesimal conformality of `g ∈ SL(2, ℝ)` at `p₀` with respect to length from
+the `σ_r`-focus and `σ_c`-radius (Definition 6.2,
+`parabolic1.tex:3581`). -/
 def IsInfinitesimallyConformalFocusAt (σ σ_c σ_r : ℝ)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (p₀ : ℝ × ℝ) : Prop :=
   let c_img := transformCycleCoeffs (infCycle σ_c σ_r p₀) (sl2ToHyperreal g)
@@ -903,8 +911,8 @@ theorem isInfinitesimallyConformalFocusAt_def (σ σ_c σ_r : ℝ)
       IsSameOrderEps 2 (cycleRadiusSq (σ_c : ℝ*) 1 c_img) ∧
         IsBigOEps 2 (f_img.1 - gp₀.1) ∧ IsBigOEps 2 (f_img.2 - gp₀.2) := by rfl
 
-/-- Group-wide `SL(2, ℝ)` infinitesimal conformality with respect to length from focus on the
-upper half-plane away from Möbius denominator singularities. -/
+/-- Group-wide `SL(2, ℝ)` infinitesimal conformality with respect to length from focus
+(Definition 6.2, `parabolic1.tex:3581`). -/
 def IsSL2InfinitesimallyConformalFocus (σ σ_c σ_r : ℝ) : Prop :=
   ∀ (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (p₀ : ℝ × ℝ),
     0 < p₀.2 → cliffNormSq (moebiusDenom σ g p₀) ≠ 0 →
@@ -916,9 +924,9 @@ theorem isSL2InfinitesimallyConformalFocus_def (σ σ_c σ_r : ℝ) :
         0 < p₀.2 → cliffNormSq (moebiusDenom σ g p₀) ≠ 0 →
         IsInfinitesimallyConformalFocusAt σ σ_c σ_r g p₀ := by rfl
 
-/-- Parabolic infinitesimal focus conformality (`σ = 0`): for `0 < v₀`, any `σ_c, σ_r : ℝ`, and
-any `g ∈ SL(2, ℝ)` with `g₁₀ u₀ + g₁₁ ≠ 0`, the `σ_r`-focus of the transformed `infCycle` is
-displaced from `moebiusAct 0 g (u₀, v₀)` by `O(ε²)`. -/
+/-- Parabolic infinitesimal focus conformality (`σ = 0`, Definition 6.2, Proposition 6.1,
+`parabolic1.tex:3581,3609`): for `0 < v₀` and `g₁₀ u₀ + g₁₁ ≠ 0`, the `σ_r`-focus of the
+transformed `infCycle` is displaced from `moebiusAct 0 g (u₀, v₀)` by `O(ε²)`. -/
 theorem infinitesimal_conformal_focus_parabolic (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (hP : g.1 1 0 * u₀ + g.1 1 1 ≠ 0) :
     IsInfinitesimallyConformalFocusAt 0 σ_c σ_r g (u₀, v₀) := by
@@ -1049,8 +1057,9 @@ theorem errata_prop6_8_nonparabolic_counterexample (σ_c σ_r : ℝ) :
     have hi := hc.2.1.isInfinitesimal (by omega)
     rw [Hyperreal.coe_one] at hi; exact hne_hyp1 hi
 
-/-- Sharp characterization across all point-space signatures `σ`: `SL(2, ℝ)` is infinitesimally
-conformal with respect to length from focus if and only if `σ = 0`. -/
+/-- Sharp characterization across all point-space signatures `σ` (Proposition 6.1,
+`parabolic1.tex:3609`): `SL(2, ℝ)` is infinitesimally conformal with
+respect to length from focus if and only if `σ = 0`. -/
 theorem isSL2InfinitesimallyConformalFocus_iff (σ σ_c σ_r : ℝ) :
     IsSL2InfinitesimallyConformalFocus σ σ_c σ_r ↔ σ = 0 := by
   rw [isSL2InfinitesimallyConformalFocus_def]
@@ -1096,8 +1105,9 @@ theorem isSL2InfinitesimallyConformalFocus_iff (σ σ_c σ_r : ℝ) :
       fun h0 => hden (by rw [h0, zero_pow two_ne_zero])
 
 /-- Direction-independence of the infinitesimal-scale focal conformal factor along `infCycle`
-points: for `0 < v₀` and `u ≠ 0`, `K = (ε u) / (v' - v₀)` satisfies `K = ε / (v₀ u) + O(ε³)`
-(`Θ(ε)`), so `1 / (P₀² - 2 K g₁₀ v₀ P₀)` differs from `1 / P₀²` (independent of `u`) by `O(ε)`. -/
+points (Eq. (6.5), `parabolic1.tex:3633`): for `0 < v₀` and `u ≠ 0`,
+`K = (ε u) / (v' - v₀)` satisfies `K = ε / (v₀ u) + O(ε³)` (`Θ(ε)`), so `1 / (P₀² - 2 K g₁₀ v₀ P₀)`
+differs from `1 / P₀²` (independent of `u`) by `O(ε)`. -/
 theorem infCycle_focal_conformal_factor_limit (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀)
     {u : ℝ} (hu : u ≠ 0) (g : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (hP : g.1 1 0 * u₀ + g.1 1 1 ≠ 0) :
@@ -1158,7 +1168,7 @@ theorem infCycle_focal_conformal_factor_limit (σ_c σ_r u₀ : ℝ) {v₀ : ℝ
     by rw [hfac_eq]; exact (hK_same.isBigOEps.div_of_abs_ge (half_pos hP2_pos) hD_ge).coe_mul _⟩
 
 /-- Dual-number multiplication as the `ε`-scale truncation of hyperreal multiplication up to
-`O(ε²)` (higher-order infinitesimal than `ε`). -/
+`O(ε²)` (Remark 6.2, `parabolic1.tex:3648`). -/
 theorem hyperreal_dualNumber_mul_approx (u₁ v₁ u₂ v₂ : ℝ) :
     (algebraMap ℝ (DualNumber ℝ) u₁ + v₁ • DualNumber.eps) *
         (algebraMap ℝ (DualNumber ℝ) u₂ + v₂ • DualNumber.eps) =

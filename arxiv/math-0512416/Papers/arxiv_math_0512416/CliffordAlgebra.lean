@@ -65,7 +65,7 @@ standard Lean axioms:
 None in the sections formalized by this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
@@ -74,7 +74,8 @@ namespace Papers.arxiv_math_0512416
 section CliffordAlgebra
 
 /-- The binary quadratic form `(x₀, x₁) ↦ -x₀² + σ x₁²` on `Fin 2 → R` defining elliptic
-(`σ = -1`), parabolic (`σ = 0`), and hyperbolic (`σ = 1`) Clifford algebras. -/
+(`σ = -1`), parabolic (`σ = 0`), and hyperbolic (`σ = 1`) Clifford algebras (Convention 2.1,
+`parabolic1.tex:1121`). -/
 def ephForm (R : Type*) [CommRing R] (σ : R) : QuadraticForm R (Fin 2 → R) :=
   -(QuadraticMap.sq.comp (LinearMap.proj (0 : Fin 2))) +
     σ • (QuadraticMap.sq.comp (LinearMap.proj (1 : Fin 2)))
@@ -89,7 +90,8 @@ theorem ephForm_polar_basis {R : Type*} [CommRing R] (σ : R) :
     QuadraticMap.polar (ephForm R σ) ![1, 0] ![0, 1] = 0 := by
   simp [QuadraticMap.polar]
 
-/-- The elliptic-parabolic-hyperbolic Clifford algebra `Cl(σ)` over `R`. -/
+/-- The elliptic-parabolic-hyperbolic Clifford algebra `Cl(σ)` over `R` (Convention 2.1,
+`parabolic1.tex:1121`). -/
 abbrev EPHClifford (R : Type*) [CommRing R] (σ : R) : Type _ :=
   CliffordAlgebra (ephForm R σ)
 
@@ -106,14 +108,15 @@ def e₀₁ (R : Type*) [CommRing R] (σ : R) : EPHClifford R σ :=
   e₀ R σ * e₁ R σ
 
 theorem e₀_def (R : Type*) [CommRing R] (σ : R) :
-    e₀ R σ = CliffordAlgebra.ι (ephForm R σ) ![1, 0] := rfl
+    e₀ R σ = CliffordAlgebra.ι (ephForm R σ) ![1, 0] := by rfl
 
 theorem e₁_def (R : Type*) [CommRing R] (σ : R) :
-    e₁ R σ = CliffordAlgebra.ι (ephForm R σ) ![0, 1] := rfl
+    e₁ R σ = CliffordAlgebra.ι (ephForm R σ) ![0, 1] := by rfl
 
 theorem e₀₁_def (R : Type*) [CommRing R] (σ : R) :
-    e₀₁ R σ = e₀ R σ * e₁ R σ := rfl
+    e₀₁ R σ = e₀ R σ * e₁ R σ := by rfl
 
+/-- Generator square relation `e₀² = -1` (Eq. (2.1), `parabolic1.tex:1144`). -/
 @[simp]
 theorem e₀_mul_e₀ (R : Type*) [CommRing R] (σ : R) :
     e₀ R σ * e₀ R σ = -1 := by
@@ -125,6 +128,7 @@ theorem e₀_sq (R : Type*) [CommRing R] (σ : R) :
     e₀ R σ ^ 2 = -1 := by
   rw [sq, e₀_mul_e₀]
 
+/-- Generator square relation `e₁² = σ` (Eq. (2.1), `parabolic1.tex:1144`). -/
 @[simp]
 theorem e₁_mul_e₁ (R : Type*) [CommRing R] (σ : R) :
     e₁ R σ * e₁ R σ = algebraMap R (EPHClifford R σ) σ := by
@@ -136,6 +140,8 @@ theorem e₁_sq (R : Type*) [CommRing R] (σ : R) :
     e₁ R σ ^ 2 = algebraMap R (EPHClifford R σ) σ := by
   rw [sq, e₁_mul_e₁]
 
+/-- Anticommutation relation `e₀ e₁ + e₁ e₀ = 0` (Eq. (2.1),
+`parabolic1.tex:1144`). -/
 theorem e₀_mul_e₁_add_e₁_mul_e₀ (R : Type*) [CommRing R] (σ : R) :
     e₀ R σ * e₁ R σ + e₁ R σ * e₀ R σ = 0 := by
   rw [e₀, e₁, CliffordAlgebra.ι_mul_ι_add_swap, ephForm_polar_basis, map_zero]
@@ -242,38 +248,38 @@ instance : Mul (CliffordCoord R σ) :=
      x.re * y.c₁ - x.c₀ * y.c₀₁ + x.c₁ * y.re + x.c₀₁ * y.c₀,
      x.re * y.c₀₁ + x.c₀ * y.c₁ - x.c₁ * y.c₀ + x.c₀₁ * y.re⟩⟩
 
-@[simp] theorem zero_re : (0 : CliffordCoord R σ).re = 0 := rfl
-@[simp] theorem zero_c₀ : (0 : CliffordCoord R σ).c₀ = 0 := rfl
-@[simp] theorem zero_c₁ : (0 : CliffordCoord R σ).c₁ = 0 := rfl
-@[simp] theorem zero_c₀₁ : (0 : CliffordCoord R σ).c₀₁ = 0 := rfl
-@[simp] theorem one_re : (1 : CliffordCoord R σ).re = 1 := rfl
-@[simp] theorem one_c₀ : (1 : CliffordCoord R σ).c₀ = 0 := rfl
-@[simp] theorem one_c₁ : (1 : CliffordCoord R σ).c₁ = 0 := rfl
-@[simp] theorem one_c₀₁ : (1 : CliffordCoord R σ).c₀₁ = 0 := rfl
-@[simp] theorem add_re (x y : CliffordCoord R σ) : (x + y).re = x.re + y.re := rfl
-@[simp] theorem add_c₀ (x y : CliffordCoord R σ) : (x + y).c₀ = x.c₀ + y.c₀ := rfl
-@[simp] theorem add_c₁ (x y : CliffordCoord R σ) : (x + y).c₁ = x.c₁ + y.c₁ := rfl
-@[simp] theorem add_c₀₁ (x y : CliffordCoord R σ) : (x + y).c₀₁ = x.c₀₁ + y.c₀₁ := rfl
-@[simp] theorem neg_re (x : CliffordCoord R σ) : (-x).re = -x.re := rfl
-@[simp] theorem neg_c₀ (x : CliffordCoord R σ) : (-x).c₀ = -x.c₀ := rfl
-@[simp] theorem neg_c₁ (x : CliffordCoord R σ) : (-x).c₁ = -x.c₁ := rfl
-@[simp] theorem neg_c₀₁ (x : CliffordCoord R σ) : (-x).c₀₁ = -x.c₀₁ := rfl
-@[simp] theorem sub_re (x y : CliffordCoord R σ) : (x - y).re = x.re - y.re := rfl
-@[simp] theorem sub_c₀ (x y : CliffordCoord R σ) : (x - y).c₀ = x.c₀ - y.c₀ := rfl
-@[simp] theorem sub_c₁ (x y : CliffordCoord R σ) : (x - y).c₁ = x.c₁ - y.c₁ := rfl
-@[simp] theorem sub_c₀₁ (x y : CliffordCoord R σ) : (x - y).c₀₁ = x.c₀₁ - y.c₀₁ := rfl
-@[simp] theorem smul_re (r : R) (x : CliffordCoord R σ) : (r • x).re = r * x.re := rfl
-@[simp] theorem smul_c₀ (r : R) (x : CliffordCoord R σ) : (r • x).c₀ = r * x.c₀ := rfl
-@[simp] theorem smul_c₁ (r : R) (x : CliffordCoord R σ) : (r • x).c₁ = r * x.c₁ := rfl
-@[simp] theorem smul_c₀₁ (r : R) (x : CliffordCoord R σ) : (r • x).c₀₁ = r * x.c₀₁ := rfl
+@[simp] theorem zero_re : (0 : CliffordCoord R σ).re = 0 := by rfl
+@[simp] theorem zero_c₀ : (0 : CliffordCoord R σ).c₀ = 0 := by rfl
+@[simp] theorem zero_c₁ : (0 : CliffordCoord R σ).c₁ = 0 := by rfl
+@[simp] theorem zero_c₀₁ : (0 : CliffordCoord R σ).c₀₁ = 0 := by rfl
+@[simp] theorem one_re : (1 : CliffordCoord R σ).re = 1 := by rfl
+@[simp] theorem one_c₀ : (1 : CliffordCoord R σ).c₀ = 0 := by rfl
+@[simp] theorem one_c₁ : (1 : CliffordCoord R σ).c₁ = 0 := by rfl
+@[simp] theorem one_c₀₁ : (1 : CliffordCoord R σ).c₀₁ = 0 := by rfl
+@[simp] theorem add_re (x y : CliffordCoord R σ) : (x + y).re = x.re + y.re := by rfl
+@[simp] theorem add_c₀ (x y : CliffordCoord R σ) : (x + y).c₀ = x.c₀ + y.c₀ := by rfl
+@[simp] theorem add_c₁ (x y : CliffordCoord R σ) : (x + y).c₁ = x.c₁ + y.c₁ := by rfl
+@[simp] theorem add_c₀₁ (x y : CliffordCoord R σ) : (x + y).c₀₁ = x.c₀₁ + y.c₀₁ := by rfl
+@[simp] theorem neg_re (x : CliffordCoord R σ) : (-x).re = -x.re := by rfl
+@[simp] theorem neg_c₀ (x : CliffordCoord R σ) : (-x).c₀ = -x.c₀ := by rfl
+@[simp] theorem neg_c₁ (x : CliffordCoord R σ) : (-x).c₁ = -x.c₁ := by rfl
+@[simp] theorem neg_c₀₁ (x : CliffordCoord R σ) : (-x).c₀₁ = -x.c₀₁ := by rfl
+@[simp] theorem sub_re (x y : CliffordCoord R σ) : (x - y).re = x.re - y.re := by rfl
+@[simp] theorem sub_c₀ (x y : CliffordCoord R σ) : (x - y).c₀ = x.c₀ - y.c₀ := by rfl
+@[simp] theorem sub_c₁ (x y : CliffordCoord R σ) : (x - y).c₁ = x.c₁ - y.c₁ := by rfl
+@[simp] theorem sub_c₀₁ (x y : CliffordCoord R σ) : (x - y).c₀₁ = x.c₀₁ - y.c₀₁ := by rfl
+@[simp] theorem smul_re (r : R) (x : CliffordCoord R σ) : (r • x).re = r * x.re := by rfl
+@[simp] theorem smul_c₀ (r : R) (x : CliffordCoord R σ) : (r • x).c₀ = r * x.c₀ := by rfl
+@[simp] theorem smul_c₁ (r : R) (x : CliffordCoord R σ) : (r • x).c₁ = r * x.c₁ := by rfl
+@[simp] theorem smul_c₀₁ (r : R) (x : CliffordCoord R σ) : (r • x).c₀₁ = r * x.c₀₁ := by rfl
 @[simp] theorem mul_re (x y : CliffordCoord R σ) :
-    (x * y).re = x.re * y.re - x.c₀ * y.c₀ + σ * x.c₁ * y.c₁ + σ * x.c₀₁ * y.c₀₁ := rfl
+    (x * y).re = x.re * y.re - x.c₀ * y.c₀ + σ * x.c₁ * y.c₁ + σ * x.c₀₁ * y.c₀₁ := by rfl
 @[simp] theorem mul_c₀ (x y : CliffordCoord R σ) :
-    (x * y).c₀ = x.re * y.c₀ + x.c₀ * y.re - σ * x.c₁ * y.c₀₁ + σ * x.c₀₁ * y.c₁ := rfl
+    (x * y).c₀ = x.re * y.c₀ + x.c₀ * y.re - σ * x.c₁ * y.c₀₁ + σ * x.c₀₁ * y.c₁ := by rfl
 @[simp] theorem mul_c₁ (x y : CliffordCoord R σ) :
-    (x * y).c₁ = x.re * y.c₁ - x.c₀ * y.c₀₁ + x.c₁ * y.re + x.c₀₁ * y.c₀ := rfl
+    (x * y).c₁ = x.re * y.c₁ - x.c₀ * y.c₀₁ + x.c₁ * y.re + x.c₀₁ * y.c₀ := by rfl
 @[simp] theorem mul_c₀₁ (x y : CliffordCoord R σ) :
-    (x * y).c₀₁ = x.re * y.c₀₁ + x.c₀ * y.c₁ - x.c₁ * y.c₀ + x.c₀₁ * y.re := rfl
+    (x * y).c₀₁ = x.re * y.c₀₁ + x.c₀ * y.c₁ - x.c₁ * y.c₀ + x.c₀₁ * y.re := by rfl
 
 instance : Ring (CliffordCoord R σ) where
   add_assoc _ _ _ := by ext <;> exact add_assoc _ _ _
@@ -382,7 +388,7 @@ def ofCliffordCoord (R : Type*) [CommRing R] (σ : R) :
 theorem ofCliffordCoord_apply {R : Type*} [CommRing R] (σ : R) (c : CliffordCoord R σ) :
     ofCliffordCoord R σ c =
       algebraMap R (EPHClifford R σ) c.re + c.c₀ • e₀ R σ +
-        c.c₁ • e₁ R σ + c.c₀₁ • e₀₁ R σ := rfl
+        c.c₁ • e₁ R σ + c.c₀₁ • e₀₁ R σ := by rfl
 
 theorem toCliffordCoord_ofCliffordCoord {R : Type*} [CommRing R] (σ : R)
     (c : CliffordCoord R σ) :
@@ -408,11 +414,11 @@ def ephCliffordAlgEquiv (R : Type*) [CommRing R] (σ : R) :
 
 @[simp]
 theorem ephCliffordAlgEquiv_apply {R : Type*} [CommRing R] (σ : R) (x : EPHClifford R σ) :
-    ephCliffordAlgEquiv R σ x = toCliffordCoord R σ x := rfl
+    ephCliffordAlgEquiv R σ x = toCliffordCoord R σ x := by rfl
 
 @[simp]
 theorem ephCliffordAlgEquiv_symm_apply {R : Type*} [CommRing R] (σ : R) (c : CliffordCoord R σ) :
-    (ephCliffordAlgEquiv R σ).symm c = ofCliffordCoord R σ c := rfl
+    (ephCliffordAlgEquiv R σ).symm c = ofCliffordCoord R σ c := by rfl
 
 /-- Scalar (`1`) coordinate linear projection on `EPHClifford R σ`. -/
 def cliffRe {R : Type*} [CommRing R] {σ : R} : EPHClifford R σ →ₗ[R] R where
@@ -548,7 +554,7 @@ def evenUnit (R : Type*) [CommRing R] (σ : R) : CliffordAlgebra.even (ephForm R
 
 @[simp]
 theorem coe_evenUnit (R : Type*) [CommRing R] (σ : R) :
-    (evenUnit R σ : EPHClifford R σ) = e₁ R σ * e₀ R σ := rfl
+    (evenUnit R σ : EPHClifford R σ) = e₁ R σ * e₀ R σ := by rfl
 
 @[simp]
 theorem evenUnit_sq (R : Type*) [CommRing R] (σ : R) :
@@ -649,12 +655,12 @@ private lemma even_bilin_decomp {R : Type*} [CommRing R] (σ : R) (x y : Fin 2 �
   simp only [Subalgebra.coe_add, Subalgebra.coe_algebraMap, Algebra.smul_def,
     Subalgebra.coe_mul, coe_evenUnit]
   have hlhs : ((CliffordAlgebra.even.ι (ephForm R σ)).bilin x y : EPHClifford R σ) =
-      CliffordAlgebra.ι (ephForm R σ) x * CliffordAlgebra.ι (ephForm R σ) y := rfl
+      CliffordAlgebra.ι (ephForm R σ) x * CliffordAlgebra.ι (ephForm R σ) y := by rfl
   rw [hlhs, ι_eq_smul_e₀_add_smul_e₁ σ x, ι_eq_smul_e₀_add_smul_e₁ σ y]
   ext <;> simp
 
 /-- Elliptic case (`σ = -1`): the even subalgebra spanned by `1` and `i = e₁ e₀` is isomorphic as
-an `ℝ`-algebra to `ℂ`. -/
+an `ℝ`-algebra to `ℂ` (Remark 2.1, `parabolic1.tex:1180`). -/
 noncomputable def evenEllipticAlgEquiv :
     CliffordAlgebra.even (ephForm ℝ (-1)) ≃ₐ[ℝ] ℂ :=
   AlgEquiv.ofAlgHom
@@ -700,7 +706,8 @@ theorem evenEllipticAlgEquiv_evenUnit :
   simp [evenBilinHom]
 
 /-- Parabolic case (`σ = 0`): the even subalgebra spanned by `1` and `ε = e₁ e₀` is isomorphic as
-an `R`-algebra to `DualNumber R`. -/
+an `R`-algebra to `DualNumber R` (Remark 2.1,
+`parabolic1.tex:1180`). -/
 def evenParabolicAlgEquiv (R : Type*) [CommRing R] :
     CliffordAlgebra.even (ephForm R 0) ≃ₐ[R] DualNumber R :=
   AlgEquiv.ofAlgHom
@@ -737,7 +744,8 @@ theorem evenParabolicAlgEquiv_evenUnit (R : Type*) [CommRing R] :
   simp [evenBilinHom]
 
 /-- Hyperbolic case (`σ = 1`): over any commutative ring `R`, the even subalgebra spanned by `1`
-and `e = e₁ e₀` (`e² = 1`, double numbers) is isomorphic as an `R`-algebra to `SplitComplex R`. -/
+and `e = e₁ e₀` (`e² = 1`, double numbers) is isomorphic as an `R`-algebra to `SplitComplex R`
+(Remark 2.1, `parabolic1.tex:1180`). -/
 def evenHyperbolicAlgEquiv (R : Type*) [CommRing R] :
     CliffordAlgebra.even (ephForm R 1) ≃ₐ[R] SplitComplex R :=
   AlgEquiv.ofAlgHom
@@ -905,7 +913,7 @@ def cliffNormSq {R : Type*} [CommRing R] {σ : R} (x : EPHClifford R σ) : R :=
   cliffRe x ^ 2 + cliffE0 x ^ 2 - σ * cliffE1 x ^ 2 - σ * cliffE01 x ^ 2
 
 theorem cliffNormSq_def {R : Type*} [CommRing R] {σ : R} (x : EPHClifford R σ) :
-    cliffNormSq x = cliffRe x ^ 2 + cliffE0 x ^ 2 - σ * cliffE1 x ^ 2 - σ * cliffE01 x ^ 2 := rfl
+    cliffNormSq x = cliffRe x ^ 2 + cliffE0 x ^ 2 - σ * cliffE1 x ^ 2 - σ * cliffE01 x ^ 2 := by rfl
 
 @[simp] theorem cliffNormSq_one {R : Type*} [CommRing R] {σ : R} :
     cliffNormSq (1 : EPHClifford R σ) = 1 := by simp [cliffNormSq]
@@ -938,7 +946,7 @@ def cliffInv {K : Type*} [Field K] {σ : K} (x : EPHClifford K σ) : EPHClifford
   (cliffNormSq x)⁻¹ • cliffConj x
 
 theorem cliffInv_def {K : Type*} [Field K] {σ : K} (x : EPHClifford K σ) :
-    cliffInv x = (cliffNormSq x)⁻¹ • cliffConj x := rfl
+    cliffInv x = (cliffNormSq x)⁻¹ • cliffConj x := by rfl
 
 @[simp] theorem cliffInv_one {K : Type*} [Field K] {σ : K} :
     cliffInv (1 : EPHClifford K σ) = 1 := by simp [cliffInv]
@@ -963,7 +971,7 @@ def cliffDiv {K : Type*} [Field K] {σ : K} (x y : EPHClifford K σ) : EPHCliffo
   x * cliffInv y
 
 theorem cliffDiv_def {K : Type*} [Field K] {σ : K} (x y : EPHClifford K σ) :
-    cliffDiv x y = x * cliffInv y := rfl
+    cliffDiv x y = x * cliffInv y := by rfl
 
 /-- Right cancellation `(a * c) / (b * c) = a / b` for non-null `c`. -/
 theorem cliffDiv_mul_right {K : Type*} [Field K] {σ : K} (a b : EPHClifford K σ)
@@ -989,7 +997,7 @@ def planeVec (R : Type*) [CommRing R] (σ : R) (p : R × R) : EPHClifford R σ :
   p.1 • e₀ R σ + p.2 • e₁ R σ
 
 theorem planeVec_def (R : Type*) [CommRing R] (σ : R) (p : R × R) :
-    planeVec R σ p = p.1 • e₀ R σ + p.2 • e₁ R σ := rfl
+    planeVec R σ p = p.1 • e₀ R σ + p.2 • e₁ R σ := by rfl
 
 @[simp] theorem cliffRe_planeVec {R : Type*} [CommRing R] (σ : R) (p : R × R) :
     cliffRe (planeVec R σ p) = 0 := by simp [planeVec]
@@ -1028,7 +1036,8 @@ theorem cliffNormSq_planeVec {R : Type*} [CommRing R] (σ : R) (p : R × R) :
     cliffE01_planeVec]
   ring
 
-/-- Elliptic complexification `u e₀ + v e₁ = e₀ * (u + v * (e₁ e₀))`. -/
+/-- Elliptic complexification `u e₀ + v e₁ = e₀ * (u + v * (e₁ e₀))`
+(Eq. (2.2), `parabolic1.tex:1164`). -/
 theorem planeVec_eq_e₀_mul_even {R : Type*} [CommRing R] (σ : R) (p : R × R) :
     planeVec R σ p = e₀ R σ *
       (algebraMap R (EPHClifford R σ) p.1 + p.2 • (e₁ R σ * e₀ R σ)) := by

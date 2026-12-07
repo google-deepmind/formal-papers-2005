@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-math_0512416"
-  description: "Lean 4 formalization of \"Erlangen Program at Large--1: Geometry of Invariants\" (arXiv:math/0512416v6)."
+  description: "Lean 4 formalization of \"Erlangen Program at Large--1: Geometry of Invariants\" (arXiv:math/0512416v11)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/math/0512416"
     source_category: "arxiv"
     arxiv: "math/0512416"
-    arxiv_version: "v6"
+    arxiv_version: "v11"
     doi: "10.3842/SIGMA.2010.076"
 
 related_formalizations:
@@ -41,9 +41,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

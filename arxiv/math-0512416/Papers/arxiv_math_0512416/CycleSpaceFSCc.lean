@@ -47,6 +47,9 @@ axioms:
 ## Main declarations
 
 - `Papers.arxiv_math_0512416.coneGenerator_same_angle`,
+  `Papers.arxiv_math_0512416.remark2_2_vectorFields_on_realAxis`,
+  `Papers.arxiv_math_0512416.remark2_2_hyperbolic_min_focalLength`,
+  `Papers.arxiv_math_0512416.remark2_2_hyperbolic_inv_symmetry`,
   `Papers.arxiv_math_0512416.cycleCenter`,
   `Papers.arxiv_math_0512416.ProjCycle`,
   `Papers.arxiv_math_0512416.projCycleAct`.
@@ -73,11 +76,14 @@ axioms:
 
 See `README.md#formalization-notes` for §2 minor typos (`errata_lemma2_5p_counterexample`,
 `errata_remark2_7_2_counterexample`, `errata_remark2_9_1_counterexample`,
-`errata_section2_3e_radius_counterexample`) and the conjugation-order typo `g⁻¹ Z g` vs `g Z g⁻¹`
-in Lemma 3.1 (`errata_lemma3_14_inv_conj_counterexample`).
+`errata_section2_3e_radius_counterexample`), the conjugation-order typo `g⁻¹ Z g` vs `g Z g⁻¹`
+in Lemma 3.1 (`errata_lemma3_14_inv_conj_counterexample`), and the `σ_c = 0` trace-degeneracy
+illustration for Definition 3.6 (`def3_6_parabolic_trace_degeneracy`, illustrating why Definition
+3.6 restricts the trace characterization `isSelfAdjointCycle_iff_cycleInnerRe` to `σ_c ≠ 0` while
+defining `IsSelfAdjointCycle c := (c.n = 0)` in all signatures).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
@@ -105,7 +111,7 @@ noncomputable def coneVertex (t : ℝ) : ℝ × ℝ × ℝ :=
   (0, (t + t⁻¹) / 2, (t - t⁻¹) / 2)
 
 theorem coneVertex_def (t : ℝ) :
-    coneVertex t = (0, (t + t⁻¹) / 2, (t - t⁻¹) / 2) := rfl
+    coneVertex t = (0, (t + t⁻¹) / 2, (t - t⁻¹) / 2) := by rfl
 
 /-- Null generator direction `(2 t sin ϕ cos ϕ, t² sin² ϕ - cos² ϕ, t² sin² ϕ + cos² ϕ)` along
 the cone `dx² + dy² - dz² = 0` at Iwasawa angle `ϕ`. -/
@@ -118,7 +124,7 @@ theorem coneGenDir_def (t ϕ : ℝ) :
     coneGenDir t ϕ =
       (2 * t * Real.sin ϕ * Real.cos ϕ,
        t ^ 2 * Real.sin ϕ ^ 2 - Real.cos ϕ ^ 2,
-       t ^ 2 * Real.sin ϕ ^ 2 + Real.cos ϕ ^ 2) := rfl
+       t ^ 2 * Real.sin ϕ ^ 2 + Real.cos ϕ ^ 2) := by rfl
 
 /-- Every vector `coneGenDir t ϕ` lies on the null cone `dx² + dy² - dz² = 0`. -/
 theorem coneGenDir_null (t ϕ : ℝ) :
@@ -129,7 +135,7 @@ theorem coneGenDir_null (t ϕ : ℝ) :
 /-- For any `t ≠ 0` and angle `ϕ`, the straight line through `coneVertex t` in the null cone
 direction `coneGenDir t ϕ` simultaneously meets the elliptic `K`-orbit (`z = 0`), parabolic
 `K`-orbit (`y = z`), and hyperbolic `K`-orbit (`y = 0`) at the points produced by
-`subgroupK ϕ`. -/
+`subgroupK ϕ` (Lemma 2.4, `parabolic1.tex:1434`). -/
 theorem coneGenerator_same_angle (t ϕ : ℝ) (ht : t ≠ 0)
     (hDe : Real.cos ϕ ^ 2 + Real.sin ϕ ^ 2 * t ^ 2 ≠ 0)
     (hDp : Real.cos ϕ ≠ 0)
@@ -148,39 +154,39 @@ theorem coneGenerator_same_angle (t ϕ : ℝ) (ht : t ≠ 0)
           ⟨1 / (2 * t * Real.cos ϕ ^ 2), ?_⟩,
           ⟨(1 + t ^ 2) / (2 * t * (Real.cos ϕ ^ 2 - Real.sin ϕ ^ 2 * t ^ 2)), ?_⟩⟩
   · ext
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_fst]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (-1 : ℝ) * (-Real.sin ϕ * t) ^ 2 =
           Real.cos ϕ ^ 2 + Real.sin ϕ ^ 2 * t ^ 2 := by ring
       rw [hd]
       field_simp [ht, hDe]
       ring
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_snd]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (-1 : ℝ) * (-Real.sin ϕ * t) ^ 2 =
           Real.cos ϕ ^ 2 + Real.sin ϕ ^ 2 * t ^ 2 := by ring
       rw [hd]
       field_simp [ht, hDe]
       nlinarith [hsc]
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       field_simp [ht, hDe]
       ring
   · ext
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_fst]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (0 : ℝ) * (-Real.sin ϕ * (t / 2)) ^ 2 =
           Real.cos ϕ ^ 2 := by ring
       rw [hd]
       field_simp [ht, hDp2]
       ring
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_snd]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (0 : ℝ) * (-Real.sin ϕ * (t / 2)) ^ 2 =
           Real.cos ϕ ^ 2 := by ring
       rw [hd]
       field_simp [ht, hDp2]
       nlinarith [hsc]
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_snd]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (0 : ℝ) * (-Real.sin ϕ * (t / 2)) ^ 2 =
           Real.cos ϕ ^ 2 := by ring
@@ -188,20 +194,20 @@ theorem coneGenerator_same_angle (t ϕ : ℝ) (ht : t ≠ 0)
       field_simp [ht, hDp2]
       nlinarith [hsc]
   · ext
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_fst]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (1 : ℝ) * (-Real.sin ϕ * t) ^ 2 =
           Real.cos ϕ ^ 2 - Real.sin ϕ ^ 2 * t ^ 2 := by ring
       rw [hd]
       field_simp [ht, hDh]
       ring
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       have hd2 : Real.cos ϕ ^ 2 - Real.sin ϕ ^ 2 * t ^ 2 =
           Real.cos ϕ ^ 2 - t ^ 2 * Real.sin ϕ ^ 2 := by ring
       rw [hd2]
       field_simp [ht, hDh', hDh'']
       ring
-    · dsimp [coneVertex_def, coneGenDir_def]
+    · rw [coneVertex_def, coneGenDir_def]; dsimp
       rw [moebiusAct_subgroupK_snd]
       have hd : (-Real.sin ϕ * 0 + Real.cos ϕ) ^ 2 - (1 : ℝ) * (-Real.sin ϕ * t) ^ 2 =
           Real.cos ϕ ^ 2 - t ^ 2 * Real.sin ϕ ^ 2 := by ring
@@ -210,6 +216,84 @@ theorem coneGenerator_same_angle (t ϕ : ℝ) (ht : t ≠ 0)
       rw [hd, hd2]
       field_simp [ht, hDh', hDh'']
       nlinarith [hsc]
+
+/-- Remark 2.2(1) (`parabolic1.tex:1455–1460`): the three derived vector fields `dK_e`, `dK_p`,
+and `dK_h` coincide on the real axis `v = 0`, where the planes `z = 0`, `y = ±z`, and `y = 0`
+all intersect along `{y = 0, z = 0}`. -/
+theorem remark2_2_vectorFields_on_realAxis (u : ℝ) :
+    (∀ σ : ℝ, HasDerivAt (fun ϕ => moebiusAct σ (subgroupK ϕ) (u, 0)) (u ^ 2 + 1, 0) 0) ∧
+      (∀ y z : ℝ, (z = 0 ∧ (y = z ∨ y = -z) ∧ y = 0) ↔ y = 0 ∧ z = 0) := by
+  refine ⟨fun σ => ?_, fun y z => ?_⟩
+  · simpa using hasDerivAt_moebiusAct_subgroupK σ (u, 0)
+  · constructor
+    · rintro ⟨hz, _, hy⟩; exact ⟨hy, hz⟩
+    · rintro ⟨rfl, rfl⟩; exact ⟨rfl, Or.inl rfl, rfl⟩
+
+/-- Remark 2.2(2) (`parabolic1.tex:1461–1465`): among hyperbolic `K`-orbits through `(0, v)`
+(`v > 0`), the orbit through `(0, 1)` minimizes both the focal length parameter
+`p = (v² + 1) / (√2 v)` (at `√2`) and the cone-vertex distance `(v + v⁻¹)/2` from `y = 0`
+(at `1`). -/
+theorem remark2_2_hyperbolic_min_focalLength {v : ℝ} (hv : 0 < v) :
+    let p := (v ^ 2 + 1) / (Real.sqrt 2 * v)
+    let d := (v + v⁻¹) / 2
+    Real.sqrt 2 ≤ p ∧ (p = Real.sqrt 2 ↔ v = 1) ∧
+      1 ≤ d ∧ (d = 1 ↔ v = 1) := by
+  intro p d
+  have hrt : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hp_diff : p - Real.sqrt 2 = (v - 1) ^ 2 / (Real.sqrt 2 * v) := by
+    simp only [p]; field_simp [hv.ne', hrt.ne']
+    calc (v ^ 2 + 1 - v * Real.sqrt 2 ^ 2)
+        = v ^ 2 + 1 - v * 2 := by rw [hsq2]
+      _ = (v - 1) ^ 2 := by ring
+  have hd_diff : d - 1 = (v - 1) ^ 2 / (2 * v) := by
+    simp only [d]; field_simp [hv.ne']; ring
+  have hp_ge : Real.sqrt 2 ≤ p := by
+    have : 0 ≤ (v - 1) ^ 2 / (Real.sqrt 2 * v) := by positivity
+    linarith [hp_diff]
+  have hd_ge : 1 ≤ d := by
+    have : 0 ≤ (v - 1) ^ 2 / (2 * v) := by positivity
+    linarith [hd_diff]
+  refine ⟨hp_ge, ?_, hd_ge, ?_⟩
+  · constructor
+    · intro hp_eq
+      have hdiv0 : (v - 1) ^ 2 / (Real.sqrt 2 * v) = 0 := by linarith [hp_diff]
+      rw [div_eq_zero_iff] at hdiv0
+      have hsq0 : (v - 1) ^ 2 = 0 := hdiv0.resolve_right (mul_ne_zero hrt.ne' hv.ne')
+      linarith [sq_eq_zero_iff.mp hsq0]
+    · rintro rfl
+      have : p - Real.sqrt 2 = 0 := by rw [hp_diff]; ring
+      linarith
+  · constructor
+    · intro hd_eq
+      have hdiv0 : (v - 1) ^ 2 / (2 * v) = 0 := by linarith [hd_diff]
+      rw [div_eq_zero_iff] at hdiv0
+      have hsq0 : (v - 1) ^ 2 = 0 := hdiv0.resolve_right (mul_ne_zero two_ne_zero hv.ne')
+      linarith [sq_eq_zero_iff.mp hsq0]
+    · rintro rfl
+      have : d - 1 = 0 := by rw [hd_diff]; ring
+      linarith
+
+/-- Remark 2.2(3) (`parabolic1.tex:1466–1473`): for `v ≠ 0`, hyperbolic `K`-orbits through
+`(0, v)` and `(0, v⁻¹)` have the same focal parameter `p` and cone distance `d = (v + v⁻¹)/2`,
+and the hyperbolas through `(0, v)` and `(0, -v⁻¹)` lie on the same double-sided cone
+`x² + (y - (v + v⁻¹)/2)² - (z - (v - v⁻¹)/2)² = 0` sliced by `y = 0`. -/
+theorem remark2_2_hyperbolic_inv_symmetry {v : ℝ} (hv : v ≠ 0) :
+    ((v⁻¹ ^ 2 + 1) / (Real.sqrt 2 * v⁻¹) = (v ^ 2 + 1) / (Real.sqrt 2 * v)) ∧
+      ((v⁻¹ + (v⁻¹)⁻¹) / 2 = (v + v⁻¹) / 2) ∧
+      ((0 : ℝ) ^ 2 + (0 - (v + v⁻¹) / 2) ^ 2 - (v - (v - v⁻¹) / 2) ^ 2 = 0 ∧
+       (0 : ℝ) ^ 2 + (0 - (v + v⁻¹) / 2) ^ 2 - (-v⁻¹ - (v - v⁻¹) / 2) ^ 2 = 0) ∧
+      (∀ x z : ℝ,
+        ((x ^ 2 - (1 : ℝ) * z ^ 2) - 2 * z * ((v⁻¹ - (1 : ℝ) * v) / 2) + 1 = 0) ↔
+        ((x ^ 2 - (1 : ℝ) * z ^ 2) - 2 * z * (((-v⁻¹)⁻¹ - (1 : ℝ) * (-v⁻¹)) / 2) + 1 = 0)) := by
+  have hrt : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+  refine ⟨?_, ?_, ⟨?_, ?_⟩, fun x z => ?_⟩
+  · field_simp [hv, hrt]; ring
+  · rw [inv_inv, add_comm]
+  · field_simp [hv]; ring
+  · field_simp [hv]; ring
+  · have hlin : (-v⁻¹)⁻¹ - (1 : ℝ) * (-v⁻¹) = v⁻¹ - (1 : ℝ) * v := by rw [inv_neg, inv_inv]; ring
+    rw [hlin]
 
 /-- Counterexample witness for the unparenthesized parabolic directrix `v - v⁻¹/2` versus
 `(v - v⁻¹)/2`: at `v = 2`, the vertex `(0, 1)` of the parabolic `K`-orbit `x² - y + 1 = 0` has
@@ -242,7 +326,7 @@ theorem errata_remark2_9_1_counterexample :
       e₀ ℝ (-1) ≠ -e₀ ℝ (-1) ∧
       Matrix.det !![(0 : ℝ), 1; 1, 0] ≠ 1 := by
   refine ⟨?_, ?_, ?_⟩
-  · have h10 : (fixSubgroupMat (-1 : ℝ) 0 1 (by norm_num)).1 1 0 = -1 := rfl
+  · have h10 : (fixSubgroupMat (-1 : ℝ) 0 1 (by norm_num)).1 1 0 = -1 := by rfl
     rw [sl2ToClifford_def]
     simp [h10]
   · intro h
@@ -279,42 +363,42 @@ instance {R : Type*} [Sub R] : Sub (CycleCoeffs R) :=
 instance {S R : Type*} [SMul S R] : SMul S (CycleCoeffs R) :=
   ⟨fun r c => ⟨r • c.k, r • c.l, r • c.n, r • c.m⟩⟩
 
-@[simp] theorem CycleCoeffs.zero_k {R : Type*} [Zero R] : (0 : CycleCoeffs R).k = 0 := rfl
-@[simp] theorem CycleCoeffs.zero_l {R : Type*} [Zero R] : (0 : CycleCoeffs R).l = 0 := rfl
-@[simp] theorem CycleCoeffs.zero_n {R : Type*} [Zero R] : (0 : CycleCoeffs R).n = 0 := rfl
-@[simp] theorem CycleCoeffs.zero_m {R : Type*} [Zero R] : (0 : CycleCoeffs R).m = 0 := rfl
+@[simp] theorem CycleCoeffs.zero_k {R : Type*} [Zero R] : (0 : CycleCoeffs R).k = 0 := by rfl
+@[simp] theorem CycleCoeffs.zero_l {R : Type*} [Zero R] : (0 : CycleCoeffs R).l = 0 := by rfl
+@[simp] theorem CycleCoeffs.zero_n {R : Type*} [Zero R] : (0 : CycleCoeffs R).n = 0 := by rfl
+@[simp] theorem CycleCoeffs.zero_m {R : Type*} [Zero R] : (0 : CycleCoeffs R).m = 0 := by rfl
 
 @[simp] theorem CycleCoeffs.add_k {R : Type*} [Add R] (c d : CycleCoeffs R) :
-    (c + d).k = c.k + d.k := rfl
+    (c + d).k = c.k + d.k := by rfl
 @[simp] theorem CycleCoeffs.add_l {R : Type*} [Add R] (c d : CycleCoeffs R) :
-    (c + d).l = c.l + d.l := rfl
+    (c + d).l = c.l + d.l := by rfl
 @[simp] theorem CycleCoeffs.add_n {R : Type*} [Add R] (c d : CycleCoeffs R) :
-    (c + d).n = c.n + d.n := rfl
+    (c + d).n = c.n + d.n := by rfl
 @[simp] theorem CycleCoeffs.add_m {R : Type*} [Add R] (c d : CycleCoeffs R) :
-    (c + d).m = c.m + d.m := rfl
+    (c + d).m = c.m + d.m := by rfl
 
-@[simp] theorem CycleCoeffs.neg_k {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).k = -c.k := rfl
-@[simp] theorem CycleCoeffs.neg_l {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).l = -c.l := rfl
-@[simp] theorem CycleCoeffs.neg_n {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).n = -c.n := rfl
-@[simp] theorem CycleCoeffs.neg_m {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).m = -c.m := rfl
+@[simp] theorem CycleCoeffs.neg_k {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).k = -c.k := by rfl
+@[simp] theorem CycleCoeffs.neg_l {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).l = -c.l := by rfl
+@[simp] theorem CycleCoeffs.neg_n {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).n = -c.n := by rfl
+@[simp] theorem CycleCoeffs.neg_m {R : Type*} [Neg R] (c : CycleCoeffs R) : (-c).m = -c.m := by rfl
 
 @[simp] theorem CycleCoeffs.sub_k {R : Type*} [Sub R] (c d : CycleCoeffs R) :
-    (c - d).k = c.k - d.k := rfl
+    (c - d).k = c.k - d.k := by rfl
 @[simp] theorem CycleCoeffs.sub_l {R : Type*} [Sub R] (c d : CycleCoeffs R) :
-    (c - d).l = c.l - d.l := rfl
+    (c - d).l = c.l - d.l := by rfl
 @[simp] theorem CycleCoeffs.sub_n {R : Type*} [Sub R] (c d : CycleCoeffs R) :
-    (c - d).n = c.n - d.n := rfl
+    (c - d).n = c.n - d.n := by rfl
 @[simp] theorem CycleCoeffs.sub_m {R : Type*} [Sub R] (c d : CycleCoeffs R) :
-    (c - d).m = c.m - d.m := rfl
+    (c - d).m = c.m - d.m := by rfl
 
 @[simp] theorem CycleCoeffs.smul_k {S R : Type*} [SMul S R] (r : S) (c : CycleCoeffs R) :
-    (r • c).k = r • c.k := rfl
+    (r • c).k = r • c.k := by rfl
 @[simp] theorem CycleCoeffs.smul_l {S R : Type*} [SMul S R] (r : S) (c : CycleCoeffs R) :
-    (r • c).l = r • c.l := rfl
+    (r • c).l = r • c.l := by rfl
 @[simp] theorem CycleCoeffs.smul_n {S R : Type*} [SMul S R] (r : S) (c : CycleCoeffs R) :
-    (r • c).n = r • c.n := rfl
+    (r • c).n = r • c.n := by rfl
 @[simp] theorem CycleCoeffs.smul_m {S R : Type*} [SMul S R] (r : S) (c : CycleCoeffs R) :
-    (r • c).m = r • c.m := rfl
+    (r • c).m = r • c.m := by rfl
 
 instance {R : Type*} [AddCommGroup R] : AddCommGroup (CycleCoeffs R) where
   add_assoc a b c := by ext <;> exact add_assoc _ _ _
@@ -428,7 +512,7 @@ def transformCycleCoeffsEquiv {R : Type*} [CommRing R]
 @[simp]
 theorem transformCycleCoeffsEquiv_apply {R : Type*} [CommRing R]
     (g : Matrix.SpecialLinearGroup (Fin 2) R) (c : CycleCoeffs R) :
-    transformCycleCoeffsEquiv g c = transformCycleCoeffs c g := rfl
+    transformCycleCoeffsEquiv g c = transformCycleCoeffs c g := by rfl
 
 /-- Projective action of `SL(2, K)` on `ProjCycle K = ℙ³(K)`. -/
 def projCycleAct {K : Type*} [Field K] (g : Matrix.SpecialLinearGroup (Fin 2) K) :
@@ -440,23 +524,23 @@ def projCycleAct {K : Type*} [Field K] (g : Matrix.SpecialLinearGroup (Fin 2) K)
 theorem projCycleAct_mk {K : Type*} [Field K] (g : Matrix.SpecialLinearGroup (Fin 2) K)
     (c : CycleCoeffs K) (hc : c ≠ 0) :
     projCycleAct g (Projectivization.mk K c hc) =
-      Projectivization.mk K (transformCycleCoeffs c g) (transformCycleCoeffs_ne_zero g hc) :=
-  rfl
+      Projectivization.mk K (transformCycleCoeffs c g) (transformCycleCoeffs_ne_zero g hc) := by rfl
 
-/-- `σ̊`-centre `(l/k, -σ̊ n/k)` of a cycle `c = (k, l, n, m)`. -/
+/-- `σ̊`-centre `(l/k, -σ̊ n/k)` of a cycle `c = (k, l, n, m)` (Definition 2.2,
+`parabolic1.tex:1648`). -/
 def cycleCenter {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) : K × K :=
   (c.l / c.k, -σ_r * c.n / c.k)
 
 theorem cycleCenter_def {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) :
-    cycleCenter σ_r c = (c.l / c.k, -σ_r * c.n / c.k) := rfl
+    cycleCenter σ_r c = (c.l / c.k, -σ_r * c.n / c.k) := by rfl
 
 @[simp]
 theorem cycleCenter_fst {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) :
-    (cycleCenter σ_r c).1 = c.l / c.k := rfl
+    (cycleCenter σ_r c).1 = c.l / c.k := by rfl
 
 @[simp]
 theorem cycleCenter_snd {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) :
-    (cycleCenter σ_r c).2 = -σ_r * c.n / c.k := rfl
+    (cycleCenter σ_r c).2 = -σ_r * c.n / c.k := by rfl
 
 theorem cycleCenter_smul {K : Type*} [Field K] (σ_r : K) {r : K} (hr : r ≠ 0)
     (c : CycleCoeffs K) :
@@ -466,8 +550,9 @@ theorem cycleCenter_smul {K : Type*} [Field K] (σ_r : K) {r : K} (hr : r ≠ 0)
   · simp only [cycleCenter_snd, CycleCoeffs.smul_n, CycleCoeffs.smul_k, smul_eq_mul]
     rw [show -σ_r * (r * c.n) = r * (-σ_r * c.n) by ring, mul_div_mul_left _ _ hr]
 
-/-- Geometric relation between `e`-centre, `p`-centre, and `h`-centre: `(l/k, n/k)` and
-`(l/k, -n/k)` are mirror reflections in the real axis `v = 0`, with `(l/k, 0)` as midpoint. -/
+/-- Geometric relation between `e`-centre, `p`-centre, and `h`-centre (Definition 2.2,
+§3.1 text at `parabolic1.tex:1970–1972`):
+`(l/k, n/k)` and `(l/k, -n/k)` are mirror reflections in `v = 0`, with `(l/k, 0)` as midpoint. -/
 theorem cycleCenter_eph_reflection_midpoint {K : Type*} [Field K] [NeZero (2 : K)]
     (c : CycleCoeffs K) :
     cycleCenter (1 : K) c = ((cycleCenter (-1 : K) c).1, -(cycleCenter (-1 : K) c).2) ∧
@@ -493,11 +578,12 @@ end CycleModuleAndProjectivization
 
 section FSCcRealization
 
-/-- Heaviside sign function `χ(t) = -1` for `t < 0` and `χ(t) = 1` for `t ≥ 0`. -/
+/-- Heaviside sign function `χ(t) = -1` for `t < 0` and `χ(t) = 1` for `t ≥ 0`
+(Eq. (4.6), `parabolic1.tex:2419`). -/
 noncomputable def chiSign (t : ℝ) : ℝ :=
   if t < 0 then -1 else 1
 
-theorem chiSign_def (t : ℝ) : chiSign t = if t < 0 then -1 else 1 := rfl
+theorem chiSign_def (t : ℝ) : chiSign t = if t < 0 then -1 else 1 := by rfl
 
 @[simp] theorem chiSign_neg_one : chiSign (-1) = -1 := by norm_num [chiSign]
 @[simp] theorem chiSign_zero : chiSign 0 = 1 := by norm_num [chiSign]
@@ -507,7 +593,9 @@ theorem chiSign_def (t : ℝ) : chiSign t = if t < 0 then -1 else 1 := rfl
   split_ifs <;> norm_num
 
 /-- Fillmore–Springer–Cnops `2 × 2` Clifford matrix `C^s_{σ̆}` of a cycle `c = (k, l, n, m)` in
-`M₂(Cl(σ̆))`: `[[l e₀ + s n e₁, m], [k, -(l e₀ + s n e₁)]]`. -/
+`M₂(Cl(σ̆))` (Definition 3.1, Eq. (3.1),
+Eq. (3.2), `parabolic1.tex:1750,1763,1771`):
+`[[l e₀ + s n e₁, m], [k, -(l e₀ + s n e₁)]]`. -/
 def fscMatrix {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
     Matrix (Fin 2) (Fin 2) (EPHClifford R σ_c) :=
   !![c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c, algebraMap R (EPHClifford R σ_c) c.m;
@@ -516,7 +604,7 @@ def fscMatrix {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
 theorem fscMatrix_def {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
     fscMatrix σ_c s c =
       !![c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c, algebraMap R (EPHClifford R σ_c) c.m;
-         algebraMap R (EPHClifford R σ_c) c.k, -(c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c)] := rfl
+         algebraMap R (EPHClifford R σ_c) c.k, -(c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c)] := by rfl
 
 @[simp]
 theorem fscMatrix_zero {R : Type*} [CommRing R] (σ_c s : R) :
@@ -546,7 +634,8 @@ theorem fscMatrix_smul {R : Type*} [CommRing R] (σ_c s r : R) (c : CycleCoeffs 
   · apply ephClifford_ext <;> simp [fscMatrix_def, smul_eq_mul]
     ring
 
-/-- Injectivity of the FSCc matrix map `M` whenever `s ≠ 0` over a field `K`. -/
+/-- Injectivity of the FSCc matrix map `M` whenever `s ≠ 0` over a field `K` (Definition 3.1, Eq.
+(3.2), `parabolic1.tex:1750,1771`). -/
 theorem fscMatrix_injective {K : Type*} [Field K] (σ_c : K) {s : K} (hs : s ≠ 0) :
     Function.Injective (fscMatrix σ_c s) := by
   intro c₁ c₂ h
@@ -564,7 +653,7 @@ theorem fscMatrix_injective {K : Type*} [Field K] (σ_c : K) {s : K} (hs : s ≠
   · exact mul_left_cancel₀ hs h00_1
   · exact h01
 
-/-- Bilinear Clifford matrix factorization
+/-- Bilinear Clifford matrix factorization (Eq. (3.1), `parabolic1.tex:1763`):
 `(1, w) * [[L, M], [K, -L]] * (w, 1)^T = w K w + L w - w L + M`. -/
 theorem fscMatrix_quadric_factorization {R : Type*} [CommRing R] {σ : R}
     (w K L M : EPHClifford R σ) :
@@ -575,8 +664,9 @@ theorem fscMatrix_quadric_factorization {R : Type*} [CommRing R] {σ : R}
     mul_neg, add_mul]
   abel
 
-/-- Clifford matrix conjugation covariance of cycles: for every commutative ring `R`, Clifford
-signature `σ_c : R`, sign `s : R`, cycle `c : CycleCoeffs R`, and `g ∈ SL(2, R)`, conjugating
+/-- Clifford matrix conjugation covariance (Proposition 3.1,
+Eq. (3.4), Eq. (3.5), `parabolic1.tex:1831,1837,1843`):
+for every commutative ring `R`, `σ_c, s : R`, `c : CycleCoeffs R`, and `g ∈ SL(2, R)`, conjugating
 `fscMatrix σ_c s c` by `sl2ToClifford σ_c g` produces
 `fscMatrix σ_c s (transformCycleCoeffs c g)`. -/
 theorem sl2ToClifford_conj_fscMatrix {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R)
@@ -607,14 +697,15 @@ theorem sl2ToClifford_conj_fscMatrix {R : Type*} [CommRing R] (σ_c s : R) (c : 
     · simp; linear_combination -s * c.n * hdet
     · simp
 
-/-- The horizontal real-axis cycle `R = (0, 0, 1, 0)` representing `v = 0`. -/
+/-- The horizontal real-axis cycle `R = (0, 0, 1, 0)` representing `v = 0` (Example 3.1(1),
+`parabolic1.tex:1874,1879`). -/
 def realLineCycle (R : Type*) [CommRing R] : CycleCoeffs R :=
   ⟨0, 0, 1, 0⟩
 
-@[simp] theorem realLineCycle_k (R : Type*) [CommRing R] : (realLineCycle R).k = 0 := rfl
-@[simp] theorem realLineCycle_l (R : Type*) [CommRing R] : (realLineCycle R).l = 0 := rfl
-@[simp] theorem realLineCycle_n (R : Type*) [CommRing R] : (realLineCycle R).n = 1 := rfl
-@[simp] theorem realLineCycle_m (R : Type*) [CommRing R] : (realLineCycle R).m = 0 := rfl
+@[simp] theorem realLineCycle_k (R : Type*) [CommRing R] : (realLineCycle R).k = 0 := by rfl
+@[simp] theorem realLineCycle_l (R : Type*) [CommRing R] : (realLineCycle R).l = 0 := by rfl
+@[simp] theorem realLineCycle_n (R : Type*) [CommRing R] : (realLineCycle R).n = 1 := by rfl
+@[simp] theorem realLineCycle_m (R : Type*) [CommRing R] : (realLineCycle R).m = 0 := by rfl
 
 theorem fscMatrix_realLineCycle {R : Type*} [CommRing R] (σ_c s : R) :
     fscMatrix σ_c s (realLineCycle R) = !![s • e₁ R σ_c, 0; 0, -(s • e₁ R σ_c)] := by
@@ -628,14 +719,18 @@ theorem transformCycleCoeffs_realLineCycle {R : Type*} [CommRing R]
     transformCycleCoeffs (realLineCycle R) g = realLineCycle R := by
   ext <;> simp
 
-/-- `SL(2, R)`-conjugation invariance of the real-line FSCc matrix `[[s e₁, 0], [0, -s e₁]]`. -/
+/-- `SL(2, R)`-conjugation invariance of the real-line FSCc matrix `[[s e₁, 0], [0, -s e₁]]`
+(Example 3.1(1), Remark 3.2,
+`parabolic1.tex:1874,1879,1925`). -/
 theorem sl2ToClifford_conj_realLineCycle {R : Type*} [CommRing R] (σ_c s : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     sl2ToClifford σ_c g * fscMatrix σ_c s (realLineCycle R) * sl2ToClifford σ_c g⁻¹ =
       fscMatrix σ_c s (realLineCycle R) := by
   rw [sl2ToClifford_conj_fscMatrix, transformCycleCoeffs_realLineCycle]
 
-/-- Cycle `(1, 0, (t⁻¹ - σ t)/2, 1)` of the `K`-orbit passing through `(0, t)`. -/
+/-- Cycle `(1, 0, (t⁻¹ - σ t)/2, 1)` of the `K`-orbit passing through `(0, t)` (Example 3.1(2),
+`parabolic1.tex:1874,1908`). -/
+@[expose]
 noncomputable def kOrbitCycle (σ t : ℝ) : CycleCoeffs ℝ :=
   ⟨1, 0, (t⁻¹ - σ * t) / 2, 1⟩
 
@@ -643,10 +738,10 @@ noncomputable def kOrbitCycle (σ t : ℝ) : CycleCoeffs ℝ :=
 theorem transformCycleCoeffs_kOrbitCycle_subgroupK (σ t ϕ : ℝ) :
     transformCycleCoeffs (kOrbitCycle σ t) (subgroupK ϕ) = kOrbitCycle σ t := by
   have hsc : Real.cos ϕ ^ 2 + Real.sin ϕ ^ 2 = 1 := Real.cos_sq_add_sin_sq ϕ
-  have h00 : (subgroupK ϕ).1 0 0 = Real.cos ϕ := rfl
-  have h01 : (subgroupK ϕ).1 0 1 = Real.sin ϕ := rfl
-  have h10 : (subgroupK ϕ).1 1 0 = -Real.sin ϕ := rfl
-  have h11 : (subgroupK ϕ).1 1 1 = Real.cos ϕ := rfl
+  have h00 : (subgroupK ϕ).1 0 0 = Real.cos ϕ := by rfl
+  have h01 : (subgroupK ϕ).1 0 1 = Real.sin ϕ := by rfl
+  have h10 : (subgroupK ϕ).1 1 0 = -Real.sin ϕ := by rfl
+  have h11 : (subgroupK ϕ).1 1 1 = Real.cos ϕ := by rfl
   ext
   · simp only [transformCycleCoeffs_k, kOrbitCycle, h10, h11]
     linear_combination hsc
@@ -656,16 +751,18 @@ theorem transformCycleCoeffs_kOrbitCycle_subgroupK (σ t ϕ : ℝ) :
   · simp only [transformCycleCoeffs_m, kOrbitCycle, h00, h01]
     linear_combination hsc
 
-/-- `K`-similarity invariance of the FSCc matrix of any `K`-orbit cycle. -/
+/-- `K`-similarity invariance of the FSCc matrix of any `K`-orbit cycle (Example 3.1(2),
+`parabolic1.tex:1874,1908`). -/
 theorem sl2ToClifford_conj_kOrbitCycle_subgroupK (σ_c s σ t ϕ : ℝ) :
     sl2ToClifford σ_c (subgroupK ϕ) * fscMatrix σ_c s (kOrbitCycle σ t) *
         sl2ToClifford σ_c (subgroupK ϕ)⁻¹ =
       fscMatrix σ_c s (kOrbitCycle σ t) := by
   rw [sl2ToClifford_conj_fscMatrix, transformCycleCoeffs_kOrbitCycle_subgroupK]
 
-/-- Projective intertwining on `ProjCycle K`: for every `[c] ∈ ℙ³(K)` and `g ∈ SL(2, K)`,
-`projCycleAct g` simultaneously intertwines the point-space Möbius action on `projCycleLocus σ`
-and matrix conjugation `g · C^s_{σ̆} · g⁻¹` on `M₂(Cl(σ̆))`. -/
+/-- Projective intertwining on `ProjCycle K` (Corollary 3.1, Eq. (3.3),
+Lemma 2.7, `parabolic1.tex:1980,1815,1679`): for every `[c] ∈ ℙ³(K)` and
+`g ∈ SL(2, K)`, `projCycleAct g` intertwines the Möbius action on `projCycleLocus σ` and matrix
+conjugation `g · C^s_{σ̆} · g⁻¹` on `M₂(Cl(σ̆))`. -/
 theorem projCycleAct_intertwines {K : Type*} [Field K] (σ σ_c s : K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) (c : CycleCoeffs K) (hc : c ≠ 0) :
     (∀ p : K × K, cliffNormSq (moebiusDenom σ g p) ≠ 0 →
@@ -678,7 +775,8 @@ theorem projCycleAct_intertwines {K : Type*} [Field K] (σ σ_c s : K)
     ← cycleQuadric_transformCycleCoeffs σ c g p hden, mul_eq_zero]
   simp only [hden, false_or]
 
-/-- Kirillov's matrix realization `[[m, l e₀ + s n e₁], [-(l e₀ + s n e₁), k]]` of a cycle. -/
+/-- Kirillov's matrix realization `[[m, l e₀ + s n e₁], [-(l e₀ + s n e₁), k]]` of a cycle
+(Remark 3.3, Eq. (3.10), `parabolic1.tex:1987,1994`). -/
 def kirillovMatrix {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
     Matrix (Fin 2) (Fin 2) (EPHClifford R σ_c) :=
   !![algebraMap R (EPHClifford R σ_c) c.m, c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c;
@@ -687,18 +785,19 @@ def kirillovMatrix {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
 theorem kirillovMatrix_def {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
     kirillovMatrix σ_c s c =
       !![algebraMap R (EPHClifford R σ_c) c.m, c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c;
-         -(c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c), algebraMap R (EPHClifford R σ_c) c.k] := rfl
+         -(c.l • e₀ R σ_c + (s * c.n) • e₁ R σ_c), algebraMap R (EPHClifford R σ_c) c.k] := by rfl
 
-/-- Clifford determinant `det(C^s_{σ̆}) = l² - σ̆ s² n² - m k` of a cycle matrix. -/
+/-- Clifford determinant `det(C^s_{σ̆}) = l² - σ̆ s² n² - m k` of a cycle matrix
+(Eq. (3.13), `parabolic1.tex:2044`). -/
 def cycleDet {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) : R :=
   c.l ^ 2 - σ_c * s ^ 2 * c.n ^ 2 - c.m * c.k
 
 theorem cycleDet_def {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
-    cycleDet σ_c s c = c.l ^ 2 - σ_c * s ^ 2 * c.n ^ 2 - c.m * c.k := rfl
+    cycleDet σ_c s c = c.l ^ 2 - σ_c * s ^ 2 * c.n ^ 2 - c.m * c.k := by rfl
 
-/-- Intertwining identity for `kirillovMatrix`: multiplying `kirillovMatrix` on the right by
-`J = [[0, 1], [1, 0]]` gives `fscMatrix`, and `J * fscMatrix` is the scalar-adjugate inverse of
-`kirillovMatrix` satisfying `(J * fscMatrix σ_c s c) * kirillovMatrix σ_c s c = (-det) • 1`. -/
+/-- Intertwining identity for `kirillovMatrix` (Remark 3.3, Eq. (3.10),
+`parabolic1.tex:1987,1994`): multiplying `kirillovMatrix` on the right by `J = [[0, 1], [1, 0]]`
+gives `fscMatrix`, and `(J * fscMatrix σ_c s c) * kirillovMatrix σ_c s c = (-det) • 1`. -/
 theorem kirillovMatrix_intertwine_fscMatrix {R : Type*} [CommRing R] (σ_c s : R)
     (c : CycleCoeffs R) :
     let J : Matrix (Fin 2) (Fin 2) (EPHClifford R σ_c) := !![0, 1; 1, 0]
@@ -725,14 +824,17 @@ end FSCcRealization
 
 section CycleInvariantsAndOrthogonality
 
-/-- Inner `σ̆`-product `⟨C^s_{σ̆}, C̃^s_{σ̆}⟩ = tr(C^s_{σ̆} C̃^s_{σ̆})` in `EPHClifford R σ_c`. -/
+/-- Inner `σ̆`-product `⟨C^s_{σ̆}, C̃^s_{σ̆}⟩ = tr(C^s_{σ̆} C̃^s_{σ̆})` in `EPHClifford R σ_c`
+(Definition 3.2, Eq. (3.11),
+`parabolic1.tex:2017,2021`). -/
 def cycleInner {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) : EPHClifford R σ_c :=
   Matrix.trace (fscMatrix σ_c s c * fscMatrix σ_c s c')
 
 theorem cycleInner_def {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) :
-    cycleInner σ_c s c c' = Matrix.trace (fscMatrix σ_c s c * fscMatrix σ_c s c') := rfl
+    cycleInner σ_c s c c' = Matrix.trace (fscMatrix σ_c s c * fscMatrix σ_c s c') := by rfl
 
-/-- Explicit expansion of `cycleInner` into scalar and bivector `e₀₁` components. -/
+/-- Explicit expansion of `cycleInner` into scalar and bivector `e₀₁` components (Definition 3.2,
+Eq. (3.11), `parabolic1.tex:2017,2021`). -/
 theorem cycleInner_eq {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) :
     cycleInner σ_c s c c' =
       algebraMap R (EPHClifford R σ_c)
@@ -753,7 +855,7 @@ def cycleInnerRe {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) : 
   cliffRe (cycleInner σ_c s c c')
 
 theorem cycleInnerRe_def {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) :
-    cycleInnerRe σ_c s c c' = cliffRe (cycleInner σ_c s c c') := rfl
+    cycleInnerRe σ_c s c c' = cliffRe (cycleInner σ_c s c c') := by rfl
 
 theorem cycleInnerRe_eq {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) :
     cycleInnerRe σ_c s c c' =
@@ -804,7 +906,8 @@ theorem fscMatrix_mul_self {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeff
       simp [fscMatrix_def, cycleDet_def, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul] <;>
       ring)
 
-/-- Trace-determinant identity `⟨C^s_{σ̆}, C^s_{σ̆}⟩ = -2 det(C^s_{σ̆})`. -/
+/-- Trace-determinant identity `⟨C^s_{σ̆}, C^s_{σ̆}⟩ = -2 det(C^s_{σ̆})` (Eq. (3.12),
+Eq. (3.13), `parabolic1.tex:2035,2038`). -/
 theorem cycleInner_self {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
     cycleInner σ_c s c c = algebraMap R (EPHClifford R σ_c) (-2 * cycleDet σ_c s c) := by
   rw [cycleInner_eq, cycleDet_def]
@@ -835,45 +938,56 @@ theorem cycleDet_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s : R) (c :
   linear_combination
     (c.l ^ 2 - c.m * c.k) * (g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 + 1) * hdet
 
-/-- A cycle representative is `k`-normalized if `k = 1`. -/
+/-- A cycle representative is `k`-normalized if `k = 1` (Definition 3.3,
+`parabolic1.tex:2057`). -/
+@[expose]
 def IsKNormalized {R : Type*} [One R] (c : CycleCoeffs R) : Prop :=
   c.k = 1
 
 /-- Scaling a cycle with `k ≠ 0` to its unique `k`-normalized representative `(1 / k) • c`. -/
+@[expose]
 def kNormalize {K : Type*} [Field K] (c : CycleCoeffs K) : CycleCoeffs K :=
   c.k⁻¹ • c
 
+/-- Verification of `IsKNormalized` (Definition 3.3,
+`parabolic1.tex:2057`). -/
 theorem isKNormalized_kNormalize {K : Type*} [Field K] {c : CycleCoeffs K} (hk : c.k ≠ 0) :
     IsKNormalized (kNormalize c) := by
   simp [IsKNormalized, kNormalize, inv_mul_cancel₀ hk]
 
-/-- A cycle representative is `det`-normalized if `det(C^s_{σ̆}) = 1`. -/
+/-- A cycle representative is `det`-normalized if `det(C^s_{σ̆}) = 1` (Definition 3.3,
+`parabolic1.tex:2057`). -/
+@[expose]
 def IsDetNormalized {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) : Prop :=
   cycleDet σ_c s c = 1
 
+/-- `SL(2, R)`-invariance of `det`-normalization (Definition 3.3,
+`parabolic1.tex:2057`). -/
 theorem isDetNormalized_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s : R)
     (c : CycleCoeffs R) (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     IsDetNormalized σ_c s (transformCycleCoeffs c g) ↔ IsDetNormalized σ_c s c := by
   simp [IsDetNormalized]
 
-/-- `σ̊`-focus `f_{σ̊}(c) = (l/k, (m k - l² + σ̊ n²) / (2 n k))` of a cycle. -/
+/-- `σ̊`-focus `f_{σ̊}(c) = (l/k, (m k - l² + σ̊ n²) / (2 n k))` of a cycle (Definition 3.4, Eq.
+(3.14), `parabolic1.tex:2076,2079`). -/
 def cycleFocus {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) : K × K :=
   (c.l / c.k, (c.m * c.k - c.l ^ 2 + σ_r * c.n ^ 2) / (2 * c.n * c.k))
 
 theorem cycleFocus_def {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) :
     cycleFocus σ_r c =
-      (c.l / c.k, (c.m * c.k - c.l ^ 2 + σ_r * c.n ^ 2) / (2 * c.n * c.k)) := rfl
+      (c.l / c.k, (c.m * c.k - c.l ^ 2 + σ_r * c.n ^ 2) / (2 * c.n * c.k)) := by rfl
 
 @[simp]
 theorem cycleFocus_fst {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) :
-    (cycleFocus σ_r c).1 = c.l / c.k := rfl
+    (cycleFocus σ_r c).1 = c.l / c.k := by rfl
 
 @[simp]
 theorem cycleFocus_snd {K : Type*} [Field K] (σ_r : K) (c : CycleCoeffs K) :
-    (cycleFocus σ_r c).2 = (c.m * c.k - c.l ^ 2 + σ_r * c.n ^ 2) / (2 * c.n * c.k) := rfl
+    (cycleFocus σ_r c).2 = (c.m * c.k - c.l ^ 2 + σ_r * c.n ^ 2) / (2 * c.n * c.k) := by rfl
 
 /-- Equivalence between the explicit `σ̊`-focus formula and the determinant formula
-`(l/k, -det(C^s_{σ̊}) / (2 n k))` whenever `s² = 1`. -/
+`(l/k, -det(C^s_{σ̊}) / (2 n k))` whenever `s² = 1` (Definition 3.4,
+Eq. (3.14), `parabolic1.tex:2076,2079`). -/
 theorem cycleFocus_eq_neg_cycleDet {K : Type*} [Field K] (σ_r : K) {s : K} (hs : s ^ 2 = 1)
     (c : CycleCoeffs K) :
     cycleFocus σ_r c = (c.l / c.k, -cycleDet σ_r s c / (2 * c.n * c.k)) := by
@@ -901,7 +1015,7 @@ def focalLength {K : Type*} [Field K] (c : CycleCoeffs K) : K :=
   c.n / (2 * c.k)
 
 theorem focalLength_def {K : Type*} [Field K] (c : CycleCoeffs K) :
-    focalLength c = c.n / (2 * c.k) := rfl
+    focalLength c = c.n / (2 * c.k) := by rfl
 
 theorem focalLength_smul {K : Type*} [Field K] {r : K} (hr : r ≠ 0) (c : CycleCoeffs K) :
     focalLength (r • c) = focalLength c := by
@@ -909,10 +1023,8 @@ theorem focalLength_smul {K : Type*} [Field K] {r : K} (hr : r ≠ 0) (c : Cycle
   rw [show 2 * (r * c.k) = r * (2 * c.k) by ring, mul_div_mul_left _ _ hr]
 
 /-- Geometric meaning of the `h`-focus, `p`-focus, and `e`-focus for a parabola in `ℝ^p`
-(`σ = 0`, `k ≠ 0`, `n ≠ 0`): `cycleFocus 1 c` is the geometric focus, `cycleFocus 0 c` is the
-vertex on the parabola (`cycleQuadric 0 c (cycleFocus 0 c) = 0`), and `cycleFocus (-1) c` is the
-nearest point on the horizontal directrix (`cycleFocus 0 c` is the midpoint of `cycleFocus 1 c`
-and `cycleFocus (-1) c`). -/
+(Remark 3.4, `parabolic1.tex:2098`): `cycleFocus 1 c` is the geometric focus, `cycleFocus 0 c` is
+the vertex on `cycleQuadric 0 c`, and `cycleFocus (-1) c` lies on the horizontal directrix. -/
 theorem cycleFocus_parabola_geometry (c : CycleCoeffs ℝ) (hk : c.k ≠ 0) (hn : c.n ≠ 0) :
     cycleQuadric (0 : ℝ) c (cycleFocus (0 : ℝ) c) = 0 ∧
       cycleFocus (0 : ℝ) c =
@@ -939,21 +1051,22 @@ theorem cycleFocus_parabola_geometry (c : CycleCoeffs ℝ) (hk : c.k ≠ 0) (hn 
       ring
     rw [hf1, hfm1, cycleFocus_fst]
 
-/-- `σ`-zero-radius cycle `Z_σ(u, v) = (1, u, v, u² - σ v²)` centered at `(u, -σ_r v)`. -/
+/-- `σ`-zero-radius cycle `Z_σ(u, v) = (1, u, v, u² - σ v²)` centered at `(u, -σ_r v)`
+(Definition 3.5, `parabolic1.tex:2114`). -/
 def zeroRadiusCycle {R : Type*} [CommRing R] (σ : R) (p : R × R) : CycleCoeffs R :=
   ⟨1, p.1, p.2, p.1 ^ 2 - σ * p.2 ^ 2⟩
 
 theorem zeroRadiusCycle_def {R : Type*} [CommRing R] (σ : R) (p : R × R) :
-    zeroRadiusCycle σ p = ⟨1, p.1, p.2, p.1 ^ 2 - σ * p.2 ^ 2⟩ := rfl
+    zeroRadiusCycle σ p = ⟨1, p.1, p.2, p.1 ^ 2 - σ * p.2 ^ 2⟩ := by rfl
 
 @[simp] theorem zeroRadiusCycle_k {R : Type*} [CommRing R] (σ : R) (p : R × R) :
-    (zeroRadiusCycle σ p).k = 1 := rfl
+    (zeroRadiusCycle σ p).k = 1 := by rfl
 @[simp] theorem zeroRadiusCycle_l {R : Type*} [CommRing R] (σ : R) (p : R × R) :
-    (zeroRadiusCycle σ p).l = p.1 := rfl
+    (zeroRadiusCycle σ p).l = p.1 := by rfl
 @[simp] theorem zeroRadiusCycle_n {R : Type*} [CommRing R] (σ : R) (p : R × R) :
-    (zeroRadiusCycle σ p).n = p.2 := rfl
+    (zeroRadiusCycle σ p).n = p.2 := by rfl
 @[simp] theorem zeroRadiusCycle_m {R : Type*} [CommRing R] (σ : R) (p : R × R) :
-    (zeroRadiusCycle σ p).m = p.1 ^ 2 - σ * p.2 ^ 2 := rfl
+    (zeroRadiusCycle σ p).m = p.1 ^ 2 - σ * p.2 ^ 2 := by rfl
 
 theorem zeroRadiusCycle_ne_zero {R : Type*} [CommRing R] [Nontrivial R] (σ : R) (p : R × R) :
     zeroRadiusCycle σ p ≠ 0 := by
@@ -974,7 +1087,7 @@ theorem cycleCenter_zeroRadiusCycle {K : Type*} [Field K] (σ_r σ : K) (p : K �
     cycleCenter σ_r (zeroRadiusCycle σ p) = (p.1, -σ_r * p.2) := by
   ext <;> simp [cycleCenter_def]
 
-/-- Rank-one matrix factorization
+/-- Rank-one matrix factorization (Eq. (3.15), `parabolic1.tex:2123`)
 `[[y, -y²], [1, -y]] = (1/2) [[y, y], [1, 1]] [[1, -y], [1, -y]]` of
 `fscMatrix σ 1 (zeroRadiusCycle σ p)` for `y = planeVec K σ p`. -/
 theorem fscMatrix_zeroRadiusCycle_factorization {K : Type*} [Field K] [NeZero (2 : K)]
@@ -995,13 +1108,12 @@ theorem fscMatrix_zeroRadiusCycle_factorization {K : Type*} [Field K] [NeZero (2
     fin_cases i <;> fin_cases j <;>
       (apply ephClifford_ext <;> simp [y, sq, smul_eq_mul] <;> field_simp [h2] <;> ring)
 
-/-- Geometric implementations of `σ_c`-zero-radius cycles (Definition 3.5):
+/-- Geometric implementations of `σ_c`-zero-radius cycles (Definition 3.5, Remark 3.5,
+`parabolic1.tex:2114,2169`):
 1. `(σ = -1, σ_c = -1)`: the single point `{(u, v)}`;
 2. `(σ = 1, σ_c = 1)`: the light cone `(x - u)² = (y + v)²`;
-3. `(σ = 0)`: parabolas with focal length `v/2`, whose `σ_c`-focus lies on `{y = 0}`, and for
-   `σ_c = -1, 0, 1` the geometric focus (`cycleFocus 1`) sits at `(u, v)`, `(u, v/2)`, `(u, 0)`
-   (directrix, vertex, and focus respectively on the real axis);
-4. `(σ_c = 0)`: conic sections touching the real axis `{y = 0}` at `(u, 0)`. -/
+3. `(σ = 0)`: parabolas with focal length `v/2` and `σ_c`-focus on `{y = 0}`;
+4. `(σ_c = 0)`: conic sections touching `{y = 0}` at `(u, 0)`. -/
 theorem zeroRadiusCycle_implementations_geometry (u v : ℝ) (hv : v ≠ 0) :
     (∀ p : ℝ × ℝ,
       cycleQuadric (-1 : ℝ) (zeroRadiusCycle (-1 : ℝ) (u, v)) p = 0 ↔ p = (u, v)) ∧
@@ -1040,8 +1152,9 @@ theorem zeroRadiusCycle_implementations_geometry (u v : ℝ) (hv : v ≠ 0) :
       simp [cycleQuadric_def]; ring
     rw [hq, sq_eq_zero_iff, sub_eq_zero]
 
-/-- Forward Möbius conjugation of a zero-radius cycle (`g Z g⁻¹`): for any `g ∈ SL(2, K)` and
-`p ∈ K × K` with nonzero denominator norm `D = cliffNormSq (moebiusDenom σ g p)`,
+/-- Forward Möbius conjugation of a zero-radius cycle (Lemma 3.1,
+`parabolic1.tex:2182`): for `g ∈ SL(2, K)` and `p ∈ K × K` with
+`D = cliffNormSq (moebiusDenom σ g p) ≠ 0`,
 `transformCycleCoeffs (zeroRadiusCycle σ p) g = D • zeroRadiusCycle σ (moebiusAct σ g p)`. -/
 theorem transformCycleCoeffs_zeroRadiusCycle {K : Type*} [Field K] (σ : K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K)
@@ -1094,8 +1207,8 @@ theorem transformCycleCoeffs_zeroRadiusCycle {K : Type*} [Field K] (σ : K)
     field_simp [hD_ne]
     linear_combination -hnum_id
 
-/-- Matrix form of forward zero-radius cycle conjugation: `g Z^s_{σ̆}(p) g⁻¹` is the
-scalar multiple `D • Z^s_{σ̆}(g · p)` representing `[Z^s_{σ̆}(g · p)]` in `ℙ³(K)`. -/
+/-- Matrix form of forward zero-radius cycle conjugation (Lemma 3.1,
+`parabolic1.tex:2182`): `g Z^s_{σ̆}(p) g⁻¹ = D • Z^s_{σ̆}(g · p)` in `ℙ³(K)`. -/
 theorem sl2ToClifford_conj_zeroRadiusCycle {K : Type*} [Field K] (σ σ_c s : K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K)
     (hden : cliffNormSq (moebiusDenom σ g p) ≠ 0) :
@@ -1127,15 +1240,15 @@ theorem errata_lemma3_14_inv_conj_counterexample (σ σ_c : ℝ) :
         fscMatrix σ_c 1 (zeroRadiusCycle σ (-1, 0)) := by
     have h1 := sl2ToClifford_conj_zeroRadiusCycle σ σ_c 1 g⁻¹ p (by
       rw [hg_inv, cliffNormSq_moebiusDenom]
-      have h10 : (subgroupN (-1 : ℝ)).1 1 0 = 0 := rfl
-      have h11 : (subgroupN (-1 : ℝ)).1 1 1 = 1 := rfl
+      have h10 : (subgroupN (-1 : ℝ)).1 1 0 = 0 := by rfl
+      have h11 : (subgroupN (-1 : ℝ)).1 1 1 = 1 := by rfl
       simp [h10, h11])
     rw [inv_inv] at h1
     rw [h1, hg_inv]
     have hden1 : cliffNormSq (moebiusDenom σ (subgroupN (-1 : ℝ)) p) = 1 := by
       rw [cliffNormSq_moebiusDenom]
-      have h10 : (subgroupN (-1 : ℝ)).1 1 0 = 0 := rfl
-      have h11 : (subgroupN (-1 : ℝ)).1 1 1 = 1 := rfl
+      have h10 : (subgroupN (-1 : ℝ)).1 1 0 = 0 := by rfl
+      have h11 : (subgroupN (-1 : ℝ)).1 1 1 = 1 := by rfl
       simp [h10, h11]
     rw [hden1, one_smul, moebiusAct_subgroupN]
     simp [p]
@@ -1147,40 +1260,62 @@ theorem errata_lemma3_14_inv_conj_counterexample (σ σ_c : ℝ) :
   simp at hk hl
   linarith
 
-/-- Self-adjoint cycle predicate `Re ⟨C^s_{σ̆}, R^s_{σ̆}⟩ = 0`. -/
-def IsSelfAdjointCycle {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) : Prop :=
-  cycleInnerRe σ_c s c (realLineCycle R) = 0
+/-- Self-adjoint cycle predicate `c.n = 0` (Definition 3.6,
+`parabolic1.tex:2195`). For `σ_c ≠ 0` and `s ≠ 0` over a field of characteristic `≠ 2`, this is
+equivalent to `Re ⟨C^s_{σ̆}, R^s_{σ̆}⟩ = 0` (`isSelfAdjointCycle_iff_cycleInnerRe`). -/
+def IsSelfAdjointCycle {R : Type*} [CommRing R] (c : CycleCoeffs R) : Prop :=
+  c.n = 0
 
-theorem isSelfAdjointCycle_def {R : Type*} [CommRing R] (σ_c s : R) (c : CycleCoeffs R) :
-    IsSelfAdjointCycle σ_c s c ↔ cycleInnerRe σ_c s c (realLineCycle R) = 0 := Iff.rfl
+theorem isSelfAdjointCycle_def {R : Type*} [CommRing R] (c : CycleCoeffs R) :
+    IsSelfAdjointCycle c ↔ c.n = 0 := by exact Iff.rfl
 
-/-- Explicit coefficient characterization `n = 0` of self-adjoint cycles when `σ_c ≠ 0` and `s ≠ 0`
-over a field of characteristic `≠ 2`. -/
-theorem isSelfAdjointCycle_iff_n_eq_zero {K : Type*} [Field K] [NeZero (2 : K)]
+/-- Explicit coefficient characterization `n = 0` of self-adjoint cycles (Definition 3.6,
+`parabolic1.tex:2195`). -/
+theorem isSelfAdjointCycle_iff_n_eq_zero {R : Type*} [CommRing R] (c : CycleCoeffs R) :
+    IsSelfAdjointCycle c ↔ c.n = 0 := by exact Iff.rfl
+
+/-- Trace / inner-product characterization `Re ⟨C^s_{σ̆}, R^s_{σ̆}⟩ = 0` of `IsSelfAdjointCycle`
+when `σ_c ≠ 0` and `s ≠ 0` over a field of characteristic `≠ 2` (Definition 3.6,
+`parabolic1.tex:2195`). -/
+theorem isSelfAdjointCycle_iff_cycleInnerRe {K : Type*} [Field K] [NeZero (2 : K)]
     {σ_c s : K} (hσ : σ_c ≠ 0) (hs : s ≠ 0) (c : CycleCoeffs K) :
-    IsSelfAdjointCycle σ_c s c ↔ c.n = 0 := by
+    IsSelfAdjointCycle c ↔ cycleInnerRe σ_c s c (realLineCycle K) = 0 := by
   rw [isSelfAdjointCycle_def, cycleInnerRe_eq]
   simp only [realLineCycle_k, realLineCycle_l, realLineCycle_n, realLineCycle_m, mul_one,
     mul_zero, sub_zero, add_zero]
   have hcoef : 2 * σ_c * s ^ 2 ≠ 0 :=
     mul_ne_zero (mul_ne_zero (NeZero.ne (2 : K)) hσ) (pow_ne_zero 2 hs)
-  exact mul_eq_zero_iff_left hcoef
+  exact (mul_eq_zero_iff_left hcoef).symm
 
-/-- `SL(2, R)`-invariance of the family of self-adjoint cycles. -/
-theorem isSelfAdjointCycle_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s : R)
+/-- Parabolic inner product with the real line vanishes identically for every cycle (`σ_c = 0`). -/
+theorem cycleInnerRe_realLineCycle_zero_left {R : Type*} [CommRing R] (s : R) (c : CycleCoeffs R) :
+    cycleInnerRe (0 : R) s c (realLineCycle R) = 0 := by
+  simp [cycleInnerRe_eq]
+
+/-- Neutral illustration of why Definition 3.6 (`parabolic1.tex:2195`) restricts the trace
+characterization `Re ⟨C^s_{σ̆}, R^s_{σ̆}⟩ = 0` to `σ_c ≠ 0` while defining self-adjoint cycles in
+all signatures by `n = 0`: at `σ_c = 0`, `c = ⟨1, 0, 1, 0⟩` satisfies
+`cycleInnerRe 0 1 c (realLineCycle ℝ) = 0` while `¬ IsSelfAdjointCycle c`. -/
+theorem def3_6_parabolic_trace_degeneracy :
+    let c : CycleCoeffs ℝ := ⟨1, 0, 1, 0⟩
+    cycleInnerRe (0 : ℝ) 1 c (realLineCycle ℝ) = 0 ∧ ¬ IsSelfAdjointCycle c := by
+  simp [isSelfAdjointCycle_def, cycleInnerRe_eq]
+
+/-- `SL(2, R)`-invariance of the family of self-adjoint cycles (Lemma 3.2, `parabolic1.tex:2212`).
+-/
+theorem isSelfAdjointCycle_transformCycleCoeffs {R : Type*} [CommRing R]
     (c : CycleCoeffs R) (g : Matrix.SpecialLinearGroup (Fin 2) R) :
-    IsSelfAdjointCycle σ_c s (transformCycleCoeffs c g) ↔ IsSelfAdjointCycle σ_c s c := by
-  rw [isSelfAdjointCycle_def, isSelfAdjointCycle_def,
-    ← transformCycleCoeffs_realLineCycle (R := R) g,
-    cycleInnerRe_transformCycleCoeffs, transformCycleCoeffs_realLineCycle]
+    IsSelfAdjointCycle (transformCycleCoeffs c g) ↔ IsSelfAdjointCycle c := by
+  rw [isSelfAdjointCycle_def, isSelfAdjointCycle_def, transformCycleCoeffs_n]
 
 /-- Orthogonality of cycles `c` and `c'` with respect to `σ_c`, defined by
-`Re ⟨C^s_{σ̆}, C'^s_{σ̆}⟩ = 0`. -/
+`Re ⟨C^s_{σ̆}, C'^s_{σ̆}⟩ = 0` (Definition 4.1, Eq. (4.2), `parabolic1.tex:2283,2288`). -/
+@[expose]
 def IsCycleOrthogonal {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) : Prop :=
   cycleInnerRe σ_c s c c' = 0
 
 theorem isCycleOrthogonal_def {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) :
-    IsCycleOrthogonal σ_c s c c' ↔ cycleInnerRe σ_c s c c' = 0 := Iff.rfl
+    IsCycleOrthogonal σ_c s c c' ↔ cycleInnerRe σ_c s c c' = 0 := by exact Iff.rfl
 
 theorem isCycleOrthogonal_comm {R : Type*} [CommRing R] (σ_c s : R) (c c' : CycleCoeffs R) :
     IsCycleOrthogonal σ_c s c c' ↔ IsCycleOrthogonal σ_c s c' c := by
@@ -1200,7 +1335,8 @@ theorem isCycleOrthogonal_iff_add_cycleInner {K : Type*} [Field K] [NeZero (2 : 
     simp only [cliffRe_algebraMap, map_zero] at hre
     exact mul_left_cancel₀ (NeZero.ne (2 : K)) (hre.trans (mul_zero 2).symm)
 
-/-- `SL(2, R)`-invariance of `σ̆`-orthogonality. -/
+/-- `SL(2, R)`-invariance of `σ̆`-orthogonality (Definition 4.1, Eq. (4.2),
+`parabolic1.tex:2283,2288`). -/
 theorem isCycleOrthogonal_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s : R)
     (c c' : CycleCoeffs R) (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     IsCycleOrthogonal σ_c s (transformCycleCoeffs c g) (transformCycleCoeffs c' g) ↔
@@ -1208,7 +1344,8 @@ theorem isCycleOrthogonal_transformCycleCoeffs {R : Type*} [CommRing R] (σ_c s 
   rw [isCycleOrthogonal_def, isCycleOrthogonal_def, cycleInnerRe_transformCycleCoeffs]
 
 /-- Explicit bilinear coefficient criterion `2 σ̆ n' n - 2 l' l + k' m + m' k = 0` for
-`σ̆`-orthogonality when `s² = 1`. -/
+`σ̆`-orthogonality when `s² = 1` (Lemma 4.2,
+Eq. (4.3a), `parabolic1.tex:2313,2320`). -/
 theorem isCycleOrthogonal_iff_coeffs {R : Type*} [CommRing R] (σ_c : R) {s : R} (hs : s ^ 2 = 1)
     (c c' : CycleCoeffs R) :
     IsCycleOrthogonal σ_c s c c' ↔
@@ -1216,7 +1353,9 @@ theorem isCycleOrthogonal_iff_coeffs {R : Type*} [CommRing R] (σ_c : R) {s : R}
   rw [isCycleOrthogonal_def, cycleInnerRe_eq, hs]
   constructor <;> intro h <;> linear_combination h
 
-/-- Elliptic, parabolic, and hyperbolic specializations of the `σ̆`-orthogonality criterion. -/
+/-- Elliptic, parabolic, and hyperbolic specializations of the `σ̆`-orthogonality criterion
+(Lemma 4.2, Eq. (4.3b),
+Eq. (4.3c), Eq. (4.3d), `parabolic1.tex:2313,2327,2329,2331`). -/
 theorem isCycleOrthogonal_eph_specializations {R : Type*} [CommRing R] {s : R} (hs : s ^ 2 = 1)
     (c c' : CycleCoeffs R) :
     (IsCycleOrthogonal (-1 : R) s c c' ↔

@@ -16,7 +16,7 @@ public import Papers.arxiv_math_0512416.CliffordAlgebra
 /-!
 # `SL(2, R)` Clifford Realization, Möbius Action, and Iwasawa Decomposition
 
-This module formalizes §2.2–2.3 of Vladimir V. Kisil's *Erlangen Program at Large-1: Geometry of
+This module formalizes §2.1–§2.2 of Vladimir V. Kisil's *Erlangen Program at Large-1: Geometry of
 Invariants* (`arXiv:math/0512416`) under standard Lean axioms:
 
 1. **Clifford matrix realization of `SL(2, R)`**: `sl2ToClifford σ g` realizing
@@ -33,32 +33,32 @@ Invariants* (`arXiv:math/0512416`) under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-math_0512416».sl2ToClifford`,
-  `Papers.«arxiv-math_0512416».sl2ToCliffordHom`,
-  `Papers.«arxiv-math_0512416».sl2ToClifford_injective`.
-- `Papers.«arxiv-math_0512416».moebiusNumer`,
-  `Papers.«arxiv-math_0512416».moebiusDenom`,
-  `Papers.«arxiv-math_0512416».moebiusCliff`,
-  `Papers.«arxiv-math_0512416».moebiusAct`,
-  `Papers.«arxiv-math_0512416».moebiusAct_elliptic_complex`,
-  `Papers.«arxiv-math_0512416».moebiusAct_mul`,
-  `Papers.«arxiv-math_0512416».moebiusAct_mul_elliptic`.
-- `Papers.«arxiv-math_0512416».subgroupA`,
-  `Papers.«arxiv-math_0512416».subgroupN`,
-  `Papers.«arxiv-math_0512416».subgroupK`,
-  `Papers.«arxiv-math_0512416».iwasawa_decomposition`.
+- `Papers.arxiv_math_0512416.sl2ToClifford`,
+  `Papers.arxiv_math_0512416.sl2ToCliffordHom`,
+  `Papers.arxiv_math_0512416.sl2ToClifford_injective`.
+- `Papers.arxiv_math_0512416.moebiusNumer`,
+  `Papers.arxiv_math_0512416.moebiusDenom`,
+  `Papers.arxiv_math_0512416.moebiusCliff`,
+  `Papers.arxiv_math_0512416.moebiusAct`,
+  `Papers.arxiv_math_0512416.moebiusAct_elliptic_complex`,
+  `Papers.arxiv_math_0512416.moebiusAct_mul`,
+  `Papers.arxiv_math_0512416.moebiusAct_mul_elliptic`.
+- `Papers.arxiv_math_0512416.subgroupA`,
+  `Papers.arxiv_math_0512416.subgroupN`,
+  `Papers.arxiv_math_0512416.subgroupK`,
+  `Papers.arxiv_math_0512416.iwasawa_decomposition`.
 
 ## Source correspondence
 
-- `sigma10-076.tex`, §2.2–2.3 (`\label{sec:mobi-transf-matr}`,
-  lines 561–675).
+- `parabolic1.tex`, §2.1 (Section 2.1, lines 1215–1286) and §2.2
+  (Section 2.2).
 
 ## Formalization notes
 
 None in the sections formalized by this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
@@ -67,7 +67,7 @@ namespace Papers.arxiv_math_0512416
 section SL2AndMoebius
 
 /-- Realization of `g = [[a, b], [c, d]] ∈ SL(2, R)` as `[[a, b e₀], [-c e₀, d]]` in
-`M₂(Cl(σ))`. -/
+`M₂(Cl(σ))` (Eq. (2.3), `parabolic1.tex:1215`). -/
 def sl2ToClifford {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     Matrix (Fin 2) (Fin 2) (EPHClifford R σ) :=
@@ -78,7 +78,7 @@ theorem sl2ToClifford_def {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     sl2ToClifford σ g =
       !![algebraMap R (EPHClifford R σ) (g.1 0 0), g.1 0 1 • e₀ R σ;
-         -(g.1 1 0 • e₀ R σ), algebraMap R (EPHClifford R σ) (g.1 1 1)] := rfl
+         -(g.1 1 0 • e₀ R σ), algebraMap R (EPHClifford R σ) (g.1 1 1)] := by rfl
 
 @[simp]
 theorem sl2ToClifford_one {R : Type*} [CommRing R] (σ : R) :
@@ -108,7 +108,7 @@ def sl2ToCliffordHom (R : Type*) [CommRing R] (σ : R) :
 @[simp]
 theorem sl2ToCliffordHom_apply {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
-    sl2ToCliffordHom R σ g = sl2ToClifford σ g := rfl
+    sl2ToCliffordHom R σ g = sl2ToClifford σ g := by rfl
 
 theorem sl2ToClifford_inv {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
@@ -148,11 +148,13 @@ theorem sl2ToClifford_injective {R : Type*} [CommRing R] (σ : R) :
   · simpa [sl2ToClifford] using congrArg cliffRe (congrFun (congrFun h 1) 1)
 
 /-- Numerator `a w + b e₀` of the Clifford Möbius transformation. -/
+@[expose]
 def moebiusNumer {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) (p : R × R) : EPHClifford R σ :=
   algebraMap R (EPHClifford R σ) (g.1 0 0) * planeVec R σ p + g.1 0 1 • e₀ R σ
 
 /-- Denominator `-c e₀ w + d` of the Clifford Möbius transformation. -/
+@[expose]
 def moebiusDenom {R : Type*} [CommRing R] (σ : R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) (p : R × R) : EPHClifford R σ :=
   -(g.1 1 0 • e₀ R σ) * planeVec R σ p + algebraMap R (EPHClifford R σ) (g.1 1 1)
@@ -194,7 +196,9 @@ theorem cliffNormSq_moebiusDenom {R : Type*} [CommRing R] (σ : R)
     cliffE01_moebiusDenom]
   ring
 
-/-- Raw Clifford Möbius quotient `(a w + b e₀) * (-c e₀ w + d)⁻¹` in `EPHClifford K σ`. -/
+/-- Raw Clifford Möbius quotient `(a w + b e₀) * (-c e₀ w + d)⁻¹` in `EPHClifford K σ`
+(Eq. (2.3), `parabolic1.tex:1215`). -/
+@[expose]
 def moebiusCliff {K : Type*} [Field K] (σ : K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K) : EPHClifford K σ :=
   cliffDiv (moebiusNumer σ g p) (moebiusDenom σ g p)
@@ -211,7 +215,9 @@ theorem cliffE01_moebiusCliff {K : Type*} [Field K] (σ : K)
     cliffE01 (moebiusCliff σ g p) = 0 := by
   simp [moebiusCliff, cliffDiv_def, cliffInv_def, moebiusNumer]
 
-/-- Coordinate Möbius action of `SL(2, K)` on the plane `K × K` with signature `σ`. -/
+/-- Coordinate Möbius action of `SL(2, K)` on the plane `K × K` with signature `σ`
+(Eq. (2.3), `parabolic1.tex:1215`). -/
+@[expose]
 def moebiusAct {K : Type*} [Field K] (σ : K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K) : K × K :=
   (cliffE0 (moebiusCliff σ g p), cliffE1 (moebiusCliff σ g p))
@@ -344,7 +350,7 @@ theorem cliffNormSq_moebiusDenom_mul {K : Type*} [Field K] (σ : K)
   rw [hcancel, mul_one]
 
 /-- Left action law `g₁ (g₂ p) = (g₁ g₂) p` wherever the intermediate denominator `moebiusDenom`
-at `(g₂, p)` has nonzero Clifford norm. -/
+at `(g₂, p)` has nonzero Clifford norm (Eq. (2.3), `parabolic1.tex:1215`). -/
 theorem moebiusAct_mul {K : Type*} [Field K] (σ : K)
     (g₁ g₂ : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K)
     (hd₂ : cliffNormSq (moebiusDenom σ g₂ p) ≠ 0) :
@@ -386,34 +392,36 @@ theorem moebiusAct_mul_elliptic
 
 /-! #### Iwasawa `A N K` Subgroups and Decomposition of `SL(2, ℝ)` -/
 
-/-- Diagonal Iwasawa subgroup element `diag(α⁻¹, α)` in `SL(2, R)`. -/
-def subgroupA {R : Type*} [CommRing R] (α : Rˣ) :
+/-- Diagonal Iwasawa subgroup element `diag(α⁻¹, α)` in `SL(2, R)` (Eq. (2.4),
+`parabolic1.tex:1255`). -/
+@[expose] def subgroupA {R : Type*} [CommRing R] (α : Rˣ) :
     Matrix.SpecialLinearGroup (Fin 2) R :=
   ⟨!![((α⁻¹ : Rˣ) : R), 0; 0, (α : R)], by simp [Matrix.det_fin_two_of]⟩
 
-/-- Upper unipotent Iwasawa subgroup element `[[1, ν], [0, 1]]` in `SL(2, R)`. -/
-def subgroupN {R : Type*} [CommRing R] (ν : R) :
+/-- Upper unipotent Iwasawa subgroup element `[[1, ν], [0, 1]]` in `SL(2, R)`
+(Eq. (2.4), `parabolic1.tex:1255`). -/
+@[expose] def subgroupN {R : Type*} [CommRing R] (ν : R) :
     Matrix.SpecialLinearGroup (Fin 2) R :=
   ⟨!![1, ν; 0, 1], by simp [Matrix.det_fin_two_of]⟩
 
 /-- Maximal compact rotation subgroup element `[[cos ϕ, sin ϕ], [-sin ϕ, cos ϕ]]` in
-`SL(2, ℝ)`. -/
-noncomputable def subgroupK (ϕ : ℝ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
+`SL(2, ℝ)` (Eq. (2.4), `parabolic1.tex:1255`). -/
+@[expose] noncomputable def subgroupK (ϕ : ℝ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨!![Real.cos ϕ, Real.sin ϕ; -Real.sin ϕ, Real.cos ϕ], by
     rw [Matrix.det_fin_two_of]
     nlinarith [Real.cos_sq_add_sin_sq ϕ]⟩
 
 @[simp]
-theorem subgroupK_entry_00 (ϕ : ℝ) : (subgroupK ϕ).1 0 0 = Real.cos ϕ := rfl
+theorem subgroupK_entry_00 (ϕ : ℝ) : (subgroupK ϕ).1 0 0 = Real.cos ϕ := by rfl
 
 @[simp]
-theorem subgroupK_entry_01 (ϕ : ℝ) : (subgroupK ϕ).1 0 1 = Real.sin ϕ := rfl
+theorem subgroupK_entry_01 (ϕ : ℝ) : (subgroupK ϕ).1 0 1 = Real.sin ϕ := by rfl
 
 @[simp]
-theorem subgroupK_entry_10 (ϕ : ℝ) : (subgroupK ϕ).1 1 0 = -Real.sin ϕ := rfl
+theorem subgroupK_entry_10 (ϕ : ℝ) : (subgroupK ϕ).1 1 0 = -Real.sin ϕ := by rfl
 
 @[simp]
-theorem subgroupK_entry_11 (ϕ : ℝ) : (subgroupK ϕ).1 1 1 = Real.cos ϕ := rfl
+theorem subgroupK_entry_11 (ϕ : ℝ) : (subgroupK ϕ).1 1 1 = Real.cos ϕ := by rfl
 
 @[simp]
 theorem subgroupA_one {R : Type*} [CommRing R] : subgroupA (1 : Rˣ) = 1 := by
@@ -510,8 +518,9 @@ private lemma exists_angle_of_unit_circle {x y : ℝ} (h : x ^ 2 + y ^ 2 = 1) :
     · intro hpos
       exact False.elim (hxpos hpos)
 
-/-- Explicit Iwasawa `A N K` decomposition of every `g ∈ SL(2, ℝ)` into `subgroupA α`,
-`subgroupN ν`, and `subgroupK ϕ` matching the paper's explicit formula when `d > 0`
+/-- Explicit Iwasawa `A N K` decomposition (Eq. (2.4), `parabolic1.tex:1255`)
+of every `g ∈ SL(2, ℝ)` into `subgroupA α`, `subgroupN ν`, and `subgroupK ϕ` matching the
+explicit parameterization (Eq. (2.5), `parabolic1.tex:1272`) when `d > 0`
 (extended smoothly to all `(c, d) ≠ (0, 0)`). -/
 theorem iwasawa_decomposition (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
     ∃ (α : ℝˣ) (ν ϕ : ℝ), (0 < (α : ℝ)) ∧
@@ -575,8 +584,8 @@ theorem iwasawa_decomposition (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
           _ = b * r ^ 2 := by rw [hr_sq]
       field_simp [hr_pos.ne']
       linarith
-    have hα : (α : ℝ) = r := rfl
-    have hαinv : ((α⁻¹ : ℝˣ) : ℝ) = r⁻¹ := rfl
+    have hα : (α : ℝ) = r := by rfl
+    have hαinv : ((α⁻¹ : ℝˣ) : ℝ) = r⁻¹ := by rfl
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp only [subgroupA, subgroupN, subgroupK, Matrix.mul_apply, Fin.sum_univ_two,

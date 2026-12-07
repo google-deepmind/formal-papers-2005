@@ -38,7 +38,7 @@ axioms:
 2. **Fix-subgroups of `e₁`**:
    - Explicit identification of the stabilizer of `(0, 1)` in `SL(2, ℝ)` for `σ = -1, 0, 1`
      (`subgroupK` for `σ = -1`, `subgroupN'` conjugate to `N` for `σ = 0`, `subgroupA'` conjugate
-     to `A` for `σ = 1`) with `fixSubgroupMat`, the extended flip element `subgroupA''_flip`
+     to `A` for `σ = 1`) with `fixSubgroupMat`, the extended flip element `subgroupA''Flip`
      swapping `(0, ±1)`, orbit equation `(u² - σ v²) - 2 l v - σ = 0`, derived vector field
      `(u² + σ(v² - 1), 2 u v)` (`hasDerivAt_moebiusAct_fixSubgroup`), and generation of
      `SL(2, ℝ)` (`mem_closure_axb_and_fix`).
@@ -64,7 +64,7 @@ axioms:
   `Papers.arxiv_math_0512416.subgroupN'_eq_fixSubgroupMat`,
   `Papers.arxiv_math_0512416.subgroupA'`,
   `Papers.arxiv_math_0512416.subgroupA'_eq_fixSubgroupMat`,
-  `Papers.arxiv_math_0512416.subgroupA''_flip`,
+  `Papers.arxiv_math_0512416.subgroupA''Flip`,
   `Papers.arxiv_math_0512416.moebiusAct_fixSubgroupMat_orbit`,
   `Papers.arxiv_math_0512416.moebiusAct_fixE1_iff`,
   `Papers.arxiv_math_0512416.moebiusAct_subgroupK_fixE1`,
@@ -87,7 +87,7 @@ cycle squared radius `(l² + n² - k m)/k²` vs `m - (l² + n²)/k`, the parabol
 `(v - v⁻¹)/2` vs `v - v⁻¹/2`, and the `z²` sign in the `t = 1` cone specialization).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
@@ -96,29 +96,31 @@ namespace Papers.arxiv_math_0512416
 section SubgroupsANAndK
 
 private lemma subgroupA_entry_00 {R : Type*} [CommRing R] (α : Rˣ) :
-    (subgroupA α).1 0 0 = ((α⁻¹ : Rˣ) : R) := rfl
+    (subgroupA α).1 0 0 = ((α⁻¹ : Rˣ) : R) := by rfl
 
 private lemma subgroupA_entry_01 {R : Type*} [CommRing R] (α : Rˣ) :
-    (subgroupA α).1 0 1 = 0 := rfl
+    (subgroupA α).1 0 1 = 0 := by rfl
 
 private lemma subgroupA_entry_10 {R : Type*} [CommRing R] (α : Rˣ) :
-    (subgroupA α).1 1 0 = 0 := rfl
+    (subgroupA α).1 1 0 = 0 := by rfl
 
 private lemma subgroupA_entry_11 {R : Type*} [CommRing R] (α : Rˣ) :
-    (subgroupA α).1 1 1 = (α : R) := rfl
+    (subgroupA α).1 1 1 = (α : R) := by rfl
 
 private lemma subgroupN_entry_00 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN ν).1 0 0 = 1 := rfl
+    (subgroupN ν).1 0 0 = 1 := by rfl
 
 private lemma subgroupN_entry_01 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN ν).1 0 1 = ν := rfl
+    (subgroupN ν).1 0 1 = ν := by rfl
 
 private lemma subgroupN_entry_10 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN ν).1 1 0 = 0 := rfl
+    (subgroupN ν).1 1 0 = 0 := by rfl
 
 private lemma subgroupN_entry_11 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN ν).1 1 1 = 1 := rfl
+    (subgroupN ν).1 1 1 = 1 := by rfl
 
+/-- Translation action of the subgroup `N` (Lemma 2.1,
+`parabolic1.tex:1295`): `moebiusAct σ (subgroupN ν) (u, v) = (u + ν, v)`. -/
 @[simp]
 theorem moebiusAct_subgroupN {K : Type*} [Field K] (σ ν : K) (p : K × K) :
     moebiusAct σ (subgroupN ν) p = (p.1 + ν, p.2) := by
@@ -129,6 +131,8 @@ theorem moebiusAct_subgroupN {K : Type*} [Field K] (σ ν : K) (p : K × K) :
   · rw [moebiusAct_snd, subgroupN_entry_10, subgroupN_entry_11]
     ring
 
+/-- Dilation action of the subgroup `A` (Lemma 2.1,
+`parabolic1.tex:1295`): `moebiusAct σ (subgroupA α) (u, v) = (α⁻² u, α⁻² v)`. -/
 @[simp]
 theorem moebiusAct_subgroupA {K : Type*} [Field K] (σ : K) (α : Kˣ) (p : K × K) :
     moebiusAct σ (subgroupA α) p = (((α⁻¹ : Kˣ) : K) ^ 2 * p.1, ((α⁻¹ : Kˣ) : K) ^ 2 * p.2) := by
@@ -194,7 +198,8 @@ theorem moebiusAct_subgroupK_snd (σ ϕ : ℝ) (p : ℝ × ℝ) :
       p.2 / ((-Real.sin ϕ * p.1 + Real.cos ϕ) ^ 2 - σ * (-Real.sin ϕ * p.2) ^ 2) := by
   rw [moebiusAct_snd, subgroupK_entry_10, subgroupK_entry_11]
 
-/-- Derived vector field of the `subgroupK` action: `(u² + σ v² + 1, 2 u v)`. -/
+/-- Derived vector field of the `subgroupK` action (Lemma 2.3, `parabolic1.tex:1384,1391,1406`):
+`(u² + σ v² + 1, 2 u v)`. -/
 theorem hasDerivAt_moebiusAct_subgroupK (σ : ℝ) (p : ℝ × ℝ) :
     HasDerivAt (fun ϕ => moebiusAct σ (subgroupK ϕ) p)
       (p.1 ^ 2 + σ * p.2 ^ 2 + 1, 2 * p.1 * p.2) 0 := by
@@ -287,7 +292,9 @@ theorem hasDerivAt_moebiusAct_subgroupK (σ : ℝ) (p : ℝ × ℝ) :
     ring
   exact hd1.prodMk hd2
 
-/-- Equation of the `K`-orbit through `(0, t)`: `(u² - σ v²) - 2 v ((t⁻¹ - σ t)/2) + 1 = 0`. -/
+/-- Equation of the `K`-orbit through `(0, t)` (Lemma 2.2,
+Eq. (2.6), `parabolic1.tex:1356`):
+`(u² - σ v²) - 2 v ((t⁻¹ - σ t)/2) + 1 = 0`. -/
 theorem kOrbit_eq_of_moebiusAct {K : Type*} [Field K] (σ t : K) (ht : t ≠ 0) (h2 : (2 : K) ≠ 0)
     (ϕ_c ϕ_s : K) (hunit : ϕ_c ^ 2 + ϕ_s ^ 2 = 1)
     (hden : (ϕ_c - ϕ_s * 0) ^ 2 - σ * (ϕ_s * t) ^ 2 ≠ 0) :
@@ -448,8 +455,9 @@ theorem kOrbit_curvature_at_vertex (σ t : ℝ) (ht : t ≠ 0) (hden : 1 + σ * 
       field_simp [ht]; ring
     rw [h1, inv_div]
 
-/-- Coaxal circle characterization (`σ = -1`): the `K`-orbit through `(0, v)` is the circle with
-center `(0, (v + v⁻¹)/2)` passing through `(0, v)` and `(0, v⁻¹)`. -/
+/-- Coaxal circle characterization (`σ = -1`, Lemma 2.3(e),
+`parabolic1.tex:1373,1378`): the `K`-orbit through `(0, v)` is the circle
+with center `(0, (v + v⁻¹)/2)` passing through `(0, v)` and `(0, v⁻¹)`. -/
 theorem kOrbit_elliptic_circle (v x y : ℝ) (hv : v ≠ 0) :
     (x ^ 2 - (-1 : ℝ) * y ^ 2) - 2 * y * ((v⁻¹ - (-1 : ℝ) * v) / 2) + 1 = 0 ↔
       x ^ 2 + (y - (v + v⁻¹) / 2) ^ 2 = ((v - v⁻¹) / 2) ^ 2 := by
@@ -460,9 +468,10 @@ theorem kOrbit_elliptic_circle (v x y : ℝ) (hv : v ≠ 0) :
     ring
   rw [← sub_eq_zero (b := ((v - v⁻¹) / 2) ^ 2), hdiff]
 
-/-- Coaxal pencil property of elliptic `K`-orbits (`σ = -1`): for `v ≠ 0`, the circle
-`x² + (y - (v + v⁻¹)/2)² = ((v - v⁻¹)/2)²` passes through `(0, v)` and `(0, v⁻¹)`, and any two
-distinct circles in this family (`v₁ ≠ v₂`, `v₁ * v₂ ≠ 1`) have radical axis `{y = 0}`. -/
+/-- Coaxal pencil property of elliptic `K`-orbits (`σ = -1`, Lemma 2.3,
+Lemma 2.3(e)): for `v ≠ 0`, `x² + (y - (v + v⁻¹)/2)² = ((v - v⁻¹)/2)²` passes
+through `(0, v)` and `(0, v⁻¹)`, and distinct circles (`v₁ ≠ v₂`, `v₁ * v₂ ≠ 1`) have radical axis
+`{y = 0}`. -/
 theorem kOrbit_elliptic_circle_coaxal :
     let P : ℝ → ℝ → ℝ → ℝ :=
       fun v x y => x ^ 2 + (y - (v + v⁻¹) / 2) ^ 2 - ((v - v⁻¹) / 2) ^ 2
@@ -482,8 +491,9 @@ theorem kOrbit_elliptic_circle_coaxal :
   rw [← sub_eq_zero, hdiff, mul_eq_zero]
   simp [hcoef]
 
-/-- Parabolic focus/directrix characterization (`σ = 0`): the `K`-orbit through `(0, v/2)` has
-vertex `(0, v/2)`, focus `(0, (v + v⁻¹)/2)`, and horizontal directrix `y = (v - v⁻¹)/2`. -/
+/-- Parabolic focus/directrix characterization (`σ = 0`, Lemma 2.3(p),
+`parabolic1.tex:1388`): the `K`-orbit through `(0, v/2)` has vertex `(0, v/2)`, focus
+`(0, (v + v⁻¹)/2)`, and horizontal directrix `y = (v - v⁻¹)/2`. -/
 theorem kOrbit_parabolic_focus_directrix (v x y : ℝ) (hv : v ≠ 0) :
     (x ^ 2 - (0 : ℝ) * y ^ 2) - 2 * y * (((v / 2)⁻¹ - 0 * (v / 2)) / 2) + 1 = 0 ↔
       x ^ 2 + (y - (v + v⁻¹) / 2) ^ 2 = (y - (v - v⁻¹) / 2) ^ 2 := by
@@ -494,10 +504,10 @@ theorem kOrbit_parabolic_focus_directrix (v x y : ℝ) (hv : v ≠ 0) :
     ring
   rw [← sub_eq_zero (b := (y - (v - v⁻¹) / 2) ^ 2), hdiff]
 
-/-- Hyperbolic asymptotes characterization (`σ = 1`, `v ≠ 0`): the `K`-orbit through `(0, v)` is
-the rectangular hyperbola `x² - (y + (v⁻¹ - v)/2)² = -((v + v⁻¹)/2)²`, with semi-transverse axis
-`a = (v + v⁻¹)/2`, focal distance `2 p = √2 * (v + v⁻¹)` (`p = (v² + 1) / (√2 v)`), and upper focus
-`(0, f)` where `f = p - √(p²/2 - 1)` for `0 < v < 1` and `f = p + √(p²/2 - 1)` for `v ≥ 1`. -/
+/-- Hyperbolic asymptotes characterization (`σ = 1`, `v ≠ 0`, Lemma 2.3(h),
+`parabolic1.tex:1402`): the `K`-orbit through `(0, v)` is the rectangular hyperbola
+`x² - (y + (v⁻¹ - v)/2)² = -((v + v⁻¹)/2)²`, with semi-transverse axis `a = (v + v⁻¹)/2` and
+focal distance `2 p = √2 * (v + v⁻¹)`. -/
 theorem kOrbit_hyperbolic_canonical (v x y : ℝ) (hv : v ≠ 0) :
     (x ^ 2 - (1 : ℝ) * y ^ 2) - 2 * y * ((v⁻¹ - (1 : ℝ) * v) / 2) + 1 = 0 ↔
       x ^ 2 - (y + (v⁻¹ - v) / 2) ^ 2 = -((v + v⁻¹) / 2) ^ 2 := by
@@ -508,11 +518,10 @@ theorem kOrbit_hyperbolic_canonical (v x y : ℝ) (hv : v ≠ 0) :
     ring
   rw [← sub_eq_zero (b := -((v + v⁻¹) / 2) ^ 2), hdiff]
 
-/-- Hyperbolic focal distance and upper focus formula: for `v > 0`, letting
-`p = (v² + 1) / (√2 v)` and `c = (v⁻¹ - v) / 2`:
-1. `p² = ((v + v⁻¹)/2)² * 2` (so focal distance `2 p` satisfies `p = a √2`);
-2. `√(p²/2 - 1) = |c|` (`p²/2 - 1 = c²`), so the upper focus height `-c + p` equals
-   `p - √(p²/2 - 1)` when `0 < v < 1` (`v⁻¹ > v`) and `p + √(p²/2 - 1)` when `v ≥ 1` (`v⁻¹ ≤ v`). -/
+/-- Hyperbolic focal distance and upper focus (Lemma 2.3(h), `parabolic1.tex:1395–1404`):
+for `v > 0`, letting `p = (v² + 1) / (√2 v)` and
+`c = (v⁻¹ - v) / 2`, `p² = ((v + v⁻¹)/2)² * 2` and the upper focus height `-c + p` equals
+`p - √(p²/2 - 1)` when `0 < v < 1` (`v⁻¹ > v`) and `p + √(p²/2 - 1)` when `v ≥ 1`. -/
 theorem kOrbit_hyperbolic_focus (v : ℝ) (hv : 0 < v) :
     let p : ℝ := (v ^ 2 + 1) / (Real.sqrt 2 * v)
     let f : ℝ := if v < 1 then p - Real.sqrt (p ^ 2 / 2 - 1) else p + Real.sqrt (p ^ 2 / 2 - 1)
@@ -548,11 +557,10 @@ theorem kOrbit_hyperbolic_focus (v : ℝ) (hv : 0 < v) :
     field_simp [hv.ne', hrt]
     rw [hsq2]
 
-/-- Cone section realization of `K`-orbits: the double-sided right-angle cone
-`x² + (y - (t + t⁻¹)/2)² - (z - (t - t⁻¹)/2)² = 0` sliced by:
-1. `z = 0` gives the elliptic `K`-orbit `(x, y)`;
-2. `y = z` gives `x² - 2 z t⁻¹ + 1 = 0`, the parabolic `K`-orbit `(x, z)` through `(0, t/2)`;
-3. `y = 0` gives `x² - z² - 2 z (t⁻¹ - t)/2 + 1 = 0`, the hyperbolic `K`-orbit `(x, z)`. -/
+/-- Cone section realization of `K`-orbits (Lemma 2.4, Eq. (2.7),
+`parabolic1.tex:1428,1434`): the double-sided right-angle cone
+`x² + (y - (t + t⁻¹)/2)² - (z - (t - t⁻¹)/2)² = 0` sliced by `z = 0`, `y = z`, and `y = 0`
+gives the elliptic, parabolic, and hyperbolic `K`-orbits respectively. -/
 theorem coneSection_kOrbit (t x y z : ℝ) (ht : t ≠ 0) :
     let coneEq := x ^ 2 + (y - (t + t⁻¹) / 2) ^ 2 - (z - (t - t⁻¹) / 2) ^ 2 = 0
     (z = 0 → (coneEq ↔
@@ -590,8 +598,9 @@ end SubgroupsANAndK
 
 section FixSubgroups
 
-/-- Uniform `SL(2, R)` fix-subgroup matrix `[[a, -σ b], [-b, a]]` with `a² - σ b² = 1`. -/
-def fixSubgroupMat {R : Type*} [CommRing R] (σ a b : R) (hab : a ^ 2 - σ * b ^ 2 = 1) :
+/-- Uniform `SL(2, R)` fix-subgroup matrix `[[a, -σ b], [-b, a]]` with `a² - σ b² = 1`
+(Lemma 2.5, `parabolic1.tex:1487`). -/
+@[expose] def fixSubgroupMat {R : Type*} [CommRing R] (σ a b : R) (hab : a ^ 2 - σ * b ^ 2 = 1) :
     Matrix.SpecialLinearGroup (Fin 2) R :=
   ⟨!![a, -(σ * b); -b, a], by
     rw [Matrix.det_fin_two_of]
@@ -602,22 +611,23 @@ theorem subgroupK_eq_fixSubgroupMat (ϕ : ℝ) :
       (by linear_combination Real.cos_sq_add_sin_sq ϕ) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [fixSubgroupMat]
 
-/-- Parabolic fix-subgroup `N'_p` element `[[1, 0], [-ν, 1]]` (conjugate to `subgroupN`). -/
-def subgroupN' {R : Type*} [CommRing R] (ν : R) :
+/-- Parabolic fix-subgroup `N'_p` element `[[1, 0], [-ν, 1]]` (Lemma 2.5(p),
+Eq. (2.8), `parabolic1.tex:1497,1500`). -/
+@[expose] def subgroupN' {R : Type*} [CommRing R] (ν : R) :
     Matrix.SpecialLinearGroup (Fin 2) R :=
   ⟨!![1, 0; -ν, 1], by simp [Matrix.det_fin_two_of]⟩
 
 @[simp] theorem subgroupN'_entry_00 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN' ν).1 0 0 = 1 := rfl
+    (subgroupN' ν).1 0 0 = 1 := by rfl
 
 @[simp] theorem subgroupN'_entry_01 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN' ν).1 0 1 = 0 := rfl
+    (subgroupN' ν).1 0 1 = 0 := by rfl
 
 @[simp] theorem subgroupN'_entry_10 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN' ν).1 1 0 = -ν := rfl
+    (subgroupN' ν).1 1 0 = -ν := by rfl
 
 @[simp] theorem subgroupN'_entry_11 {R : Type*} [CommRing R] (ν : R) :
-    (subgroupN' ν).1 1 1 = 1 := rfl
+    (subgroupN' ν).1 1 1 = 1 := by rfl
 
 theorem subgroupN'_eq_fixSubgroupMat {R : Type*} [CommRing R] (ν : R) :
     subgroupN' ν = fixSubgroupMat (0 : R) 1 ν (by simp) := by
@@ -628,10 +638,10 @@ theorem subgroupN'_eq_fixSubgroupMat {R : Type*} [CommRing R] (ν : R) :
 def weylJ {R : Type*} [CommRing R] : Matrix.SpecialLinearGroup (Fin 2) R :=
   ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two_of]⟩
 
-@[simp] theorem weylJ_entry_00 {R : Type*} [CommRing R] : (weylJ (R := R)).1 0 0 = 0 := rfl
-@[simp] theorem weylJ_entry_01 {R : Type*} [CommRing R] : (weylJ (R := R)).1 0 1 = 1 := rfl
-@[simp] theorem weylJ_entry_10 {R : Type*} [CommRing R] : (weylJ (R := R)).1 1 0 = -1 := rfl
-@[simp] theorem weylJ_entry_11 {R : Type*} [CommRing R] : (weylJ (R := R)).1 1 1 = 0 := rfl
+@[simp] theorem weylJ_entry_00 {R : Type*} [CommRing R] : (weylJ (R := R)).1 0 0 = 0 := by rfl
+@[simp] theorem weylJ_entry_01 {R : Type*} [CommRing R] : (weylJ (R := R)).1 0 1 = 1 := by rfl
+@[simp] theorem weylJ_entry_10 {R : Type*} [CommRing R] : (weylJ (R := R)).1 1 0 = -1 := by rfl
+@[simp] theorem weylJ_entry_11 {R : Type*} [CommRing R] : (weylJ (R := R)).1 1 1 = 0 := by rfl
 
 theorem weylJ_conj_subgroupN {R : Type*} [CommRing R] (ν : R) :
     weylJ * subgroupN ν * weylJ⁻¹ = subgroupN' ν := by
@@ -653,16 +663,17 @@ theorem weylJ_conj_subgroupN {R : Type*} [CommRing R] (ν : R) :
   · rw [subgroupN_entry_01, subgroupN_entry_11]; ring
   · rw [subgroupN_entry_00, subgroupN_entry_10]; ring
 
-/-- Hyperbolic fix-subgroup `A'_h` element `[[cosh τ, -sinh τ], [-sinh τ, cosh τ]]`. -/
+/-- Hyperbolic fix-subgroup `A'_h` element `[[cosh τ, -sinh τ], [-sinh τ, cosh τ]]`
+(Lemma 2.5(h), Eq. (2.9), `parabolic1.tex:1506,1510`). -/
 noncomputable def subgroupA' (τ : ℝ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨!![Real.cosh τ, -Real.sinh τ; -Real.sinh τ, Real.cosh τ], by
     rw [Matrix.det_fin_two_of]
     nlinarith [Real.cosh_sq_sub_sinh_sq τ]⟩
 
-@[simp] theorem subgroupA'_entry_00 (τ : ℝ) : (subgroupA' τ).1 0 0 = Real.cosh τ := rfl
-@[simp] theorem subgroupA'_entry_01 (τ : ℝ) : (subgroupA' τ).1 0 1 = -Real.sinh τ := rfl
-@[simp] theorem subgroupA'_entry_10 (τ : ℝ) : (subgroupA' τ).1 1 0 = -Real.sinh τ := rfl
-@[simp] theorem subgroupA'_entry_11 (τ : ℝ) : (subgroupA' τ).1 1 1 = Real.cosh τ := rfl
+@[simp] theorem subgroupA'_entry_00 (τ : ℝ) : (subgroupA' τ).1 0 0 = Real.cosh τ := by rfl
+@[simp] theorem subgroupA'_entry_01 (τ : ℝ) : (subgroupA' τ).1 0 1 = -Real.sinh τ := by rfl
+@[simp] theorem subgroupA'_entry_10 (τ : ℝ) : (subgroupA' τ).1 1 0 = -Real.sinh τ := by rfl
+@[simp] theorem subgroupA'_entry_11 (τ : ℝ) : (subgroupA' τ).1 1 1 = Real.cosh τ := by rfl
 
 theorem subgroupA'_eq_fixSubgroupMat (τ : ℝ) :
     subgroupA' τ = fixSubgroupMat (1 : ℝ) (Real.cosh τ) (Real.sinh τ)
@@ -705,7 +716,7 @@ theorem cayleyConj_subgroupA (τ : ℝ) :
       ((({ val := Real.exp τ, inv := Real.exp (-τ),
             val_inv := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero],
             inv_val := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] } : ℝˣ)⁻¹ : ℝˣ) : ℝ) =
-        Real.exp (-τ) := rfl
+        Real.exp (-τ) := by rfl
   ext i j
   fin_cases i <;> fin_cases j <;>
     (simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, cayleyConjMat, cayleyInv, subgroupA',
@@ -714,8 +725,9 @@ theorem cayleyConj_subgroupA (τ : ℝ) :
      rw [subgroupA_entry_00, subgroupA_entry_01, subgroupA_entry_10, subgroupA_entry_11, hexpinv];
      field_simp [hrt]; rw [hsq]; linarith [hcosh, hsinh])
 
-/-- Orbit equation of `fixSubgroupMat σ a b hab` starting at `(u₀, v₀)` (`v₀ ≠ 0`):
-`(u² - σ v²) - 2 v l - σ = 0` where `l = (u₀² - σ v₀² - σ)/(2 v₀)`. -/
+/-- Orbit equation of `fixSubgroupMat σ a b hab` starting at `(u₀, v₀)` (`v₀ ≠ 0`, Lemma 2.5,
+`parabolic1.tex:1487`): `(u² - σ v²) - 2 v l - σ = 0` where
+`l = (u₀² - σ v₀² - σ)/(2 v₀)`. -/
 theorem moebiusAct_fixSubgroupMat_orbit {K : Type*} [Field K] (σ a b u₀ v₀ : K)
     (hab : a ^ 2 - σ * b ^ 2 = 1) (hv₀ : v₀ ≠ 0) (h2 : (2 : K) ≠ 0)
     (hden : cliffNormSq (moebiusDenom σ (fixSubgroupMat σ a b hab) (u₀, v₀)) ≠ 0) :
@@ -741,7 +753,8 @@ theorem moebiusAct_fixSubgroupMat_orbit {K : Type*} [Field K] (σ a b u₀ v₀ 
   dsimp only; rw [hu, hv]; field_simp [hv₀, h2, hD_ne]; linear_combination hnum
 
 /-- Vertical-axis specialization (`u₀ = 0, v₀ = t`) of `moebiusAct_fixSubgroupMat_orbit`
-recovering `l = -(σ t² + σ)/(2 t)`. -/
+(Lemma 2.5, `parabolic1.tex:1487`), recovering
+`l = -(σ t² + σ)/(2 t)`. -/
 theorem moebiusAct_fixSubgroupMat_orbit_vertical {K : Type*} [Field K] (σ a b t : K)
     (hab : a ^ 2 - σ * b ^ 2 = 1) (ht : t ≠ 0) (h2 : (2 : K) ≠ 0)
     (hden : cliffNormSq (moebiusDenom σ (fixSubgroupMat σ a b hab) (0, t)) ≠ 0) :
@@ -751,6 +764,9 @@ theorem moebiusAct_fixSubgroupMat_orbit_vertical {K : Type*} [Field K] (σ a b t
   rw [← hl]
   exact moebiusAct_fixSubgroupMat_orbit σ a b 0 t hab ht h2 hden
 
+/-- Characterization of the fix-subgroup of `(0, 1)` (Lemma 2.5,
+`parabolic1.tex:1487`): `g ∈ SL(2, ℝ)` fixes `(0, 1)` with nonsingular denominator iff
+`g = fixSubgroupMat σ a b hab`. -/
 theorem moebiusAct_fixE1_iff (σ : ℝ)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
     (moebiusAct σ g (0, 1) = (0, 1) ∧
@@ -802,17 +818,23 @@ theorem moebiusAct_fixE1_iff (σ : ℝ)
         Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_zero, zero_add]
       rw [show a' ^ 2 - σ * (-b' * 1) ^ 2 = a' ^ 2 - σ * b' ^ 2 by ring, hab, div_one]
 
+/-- Elliptic fix-subgroup invariance (Lemma 2.5(e), `parabolic1.tex:1491`):
+`subgroupK ϕ` fixes `(0, 1)` under `moebiusAct (-1)`. -/
 theorem moebiusAct_subgroupK_fixE1 (ϕ : ℝ) :
     moebiusAct (-1 : ℝ) (subgroupK ϕ) (0, 1) = (0, 1) := by
   rw [subgroupK_eq_fixSubgroupMat ϕ]
   exact ((moebiusAct_fixE1_iff (-1 : ℝ) _).mpr ⟨_, _, _, rfl⟩).1
 
+/-- Parabolic fix-subgroup invariance (Lemma 2.5(p), Eq. (2.8),
+`parabolic1.tex:1497,1500`): `subgroupN' ν` fixes every point `(0, v)` with denominator norm `1`. -/
 theorem moebiusAct_subgroupN'_fix_vertical {K : Type*} [Field K] (ν v : K) :
     cliffNormSq (moebiusDenom (0 : K) (subgroupN' ν) (0, v)) = 1 ∧
       moebiusAct (0 : K) (subgroupN' ν) (0, v) = (0, v) := by
   refine ⟨by simp [cliffNormSq_moebiusDenom], ?_⟩
   ext <;> simp [moebiusAct_fst, moebiusAct_snd]
 
+/-- Hyperbolic fix-subgroup invariance (Lemma 2.5(h), Eq. (2.9),
+`parabolic1.tex:1506,1510`): `subgroupA' τ` fixes `(0, 1)` under `moebiusAct 1`. -/
 theorem moebiusAct_subgroupA'_fixE1 (τ : ℝ) :
     moebiusAct (1 : ℝ) (subgroupA' τ) (0, 1) = (0, 1) := by
   rw [subgroupA'_eq_fixSubgroupMat τ]
@@ -944,15 +966,15 @@ theorem hasDerivAt_moebiusAct_fixSubgroup (σ : ℝ) (p : ℝ × ℝ) :
   exact HasDerivAt.congr_of_eventuallyEq (hd1.prodMk hd2) heventually
 
 /-- In the hyperbolic case `σ = 1`, `g_flip = [[0, 1], [-1, 0]]` flips `(0, 1)` and `(0, -1)`. -/
-def subgroupA''_flip : Matrix.SpecialLinearGroup (Fin 2) ℝ := weylJ
+def subgroupA''Flip : Matrix.SpecialLinearGroup (Fin 2) ℝ := weylJ
 
 @[simp]
 theorem moebiusAct_hyperbolic_flip :
-    moebiusAct (1 : ℝ) subgroupA''_flip (0, 1) = (0, -1) ∧
-      moebiusAct (1 : ℝ) subgroupA''_flip (0, -1) = (0, 1) := by
+    moebiusAct (1 : ℝ) subgroupA''Flip (0, 1) = (0, -1) ∧
+      moebiusAct (1 : ℝ) subgroupA''Flip (0, -1) = (0, 1) := by
   constructor <;> ext <;>
     (try rw [moebiusAct_fst]) <;> (try rw [moebiusAct_snd]) <;>
-    simp [subgroupA''_flip, weylJ]
+    simp [subgroupA''Flip, weylJ]
 
 /-- On the open orbit where `moebiusDenom σ g (0, 1)` has nonzero norm (`d² - σ c² ≠ 0`, and
 in the hyperbolic case `d² - c² > 0` or `< 0`), every `g ∈ SL(2, ℝ)` factors as
@@ -1070,8 +1092,8 @@ theorem sl2_factor_axb_fix (σ : ℝ) (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1)
     simp
 
 /-- As a subgroup, `SL(2, ℝ)` is generated by `subgroupA`, `subgroupN`, and the fix-subgroup of
-`(0, 1)` (together with `subgroupA''_flip` in the hyperbolic case). Here we prove
-`g ∈ Subgroup.closure` for every EPH signature `σ ∈ {-1, 0, 1}`. -/
+`(0, 1)` (with `subgroupA''Flip` in the hyperbolic case, Lemma 2.6): `g ∈ Subgroup.closure` for `σ ∈
+{-1, 0, 1}`. -/
 theorem mem_closure_axb_and_fix (σ : ℝ) (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
     g ∈ Subgroup.closure
@@ -1079,13 +1101,13 @@ theorem mem_closure_axb_and_fix (σ : ℝ) (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1)
        {h | ∃ ν : ℝ, h = subgroupN ν} ∪
        {h | moebiusAct σ h (0, 1) = (0, 1) ∧
           cliffNormSq (moebiusDenom σ h (0, 1)) ≠ 0} ∪
-       {h | σ = 1 ∧ h = subgroupA''_flip}) := by
+       {h | σ = 1 ∧ h = subgroupA''Flip}) := by
   let S : Set (Matrix.SpecialLinearGroup (Fin 2) ℝ) :=
     {h | ∃ α : ℝˣ, h = subgroupA α} ∪
     {h | ∃ ν : ℝ, h = subgroupN ν} ∪
     {h | moebiusAct σ h (0, 1) = (0, 1) ∧
         cliffNormSq (moebiusDenom σ h (0, 1)) ≠ 0} ∪
-    {h | σ = 1 ∧ h = subgroupA''_flip}
+    {h | σ = 1 ∧ h = subgroupA''Flip}
   have hA : ∀ α : ℝˣ, subgroupA α ∈ Subgroup.closure S := fun α =>
     Subgroup.subset_closure (Or.inl (Or.inl (Or.inl ⟨α, rfl⟩)))
   have hN : ∀ ν : ℝ, subgroupN ν ∈ Subgroup.closure S := fun ν =>
@@ -1131,20 +1153,20 @@ theorem mem_closure_axb_and_fix (σ : ℝ) (hσ : σ = -1 ∨ σ = 0 ∨ σ = 1)
       · exact hden hbad
     rcases hfix with hfix1 | ⟨rfl, hfixneg⟩
     · exact Subgroup.subset_closure (Or.inl (Or.inr ⟨hfix1, hden_h⟩))
-    · have hflip : subgroupA''_flip ∈ Subgroup.closure S :=
+    · have hflip : subgroupA''Flip ∈ Subgroup.closure S :=
         Subgroup.subset_closure (Or.inr ⟨rfl, rfl⟩)
-      have hden_flip : cliffNormSq (moebiusDenom 1 subgroupA''_flip (0, -1)) ≠ 0 := by
+      have hden_flip : cliffNormSq (moebiusDenom 1 subgroupA''Flip (0, -1)) ≠ 0 := by
         rw [cliffNormSq_moebiusDenom]
-        simp [subgroupA''_flip, weylJ]
-      have hprod_fix : moebiusAct 1 (subgroupA''_flip * h) (0, 1) = (0, 1) := by
-        rw [← moebiusAct_mul 1 subgroupA''_flip h (0, 1) hden_h, hfixneg]
+        simp [subgroupA''Flip, weylJ]
+      have hprod_fix : moebiusAct 1 (subgroupA''Flip * h) (0, 1) = (0, 1) := by
+        rw [← moebiusAct_mul 1 subgroupA''Flip h (0, 1) hden_h, hfixneg]
         exact moebiusAct_hyperbolic_flip.2
-      have hprod_den : cliffNormSq (moebiusDenom 1 (subgroupA''_flip * h) (0, 1)) ≠ 0 := by
-        rw [← cliffNormSq_moebiusDenom_mul 1 subgroupA''_flip h (0, 1) hden_h, hfixneg]
+      have hprod_den : cliffNormSq (moebiusDenom 1 (subgroupA''Flip * h) (0, 1)) ≠ 0 := by
+        rw [← cliffNormSq_moebiusDenom_mul 1 subgroupA''Flip h (0, 1) hden_h, hfixneg]
         exact mul_ne_zero hden_flip hden_h
-      have hprod : subgroupA''_flip * h ∈ Subgroup.closure S :=
+      have hprod : subgroupA''Flip * h ∈ Subgroup.closure S :=
         Subgroup.subset_closure (Or.inl (Or.inr ⟨hprod_fix, hprod_den⟩))
-      have hflip_inv : h = subgroupA''_flip⁻¹ * (subgroupA''_flip * h) := by simp
+      have hflip_inv : h = subgroupA''Flip⁻¹ * (subgroupA''Flip * h) := by simp
       rw [hflip_inv]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hflip) hprod
   by_cases hg_den : cliffNormSq (moebiusDenom σ g (0, 1)) ≠ 0
@@ -1201,7 +1223,8 @@ end FixSubgroups
 
 section CyclesAndInvariance
 
-/-- Homogeneous parameters `(k, l, n, m)` of a cycle in `ℝ^σ`. -/
+/-- Homogeneous parameters `(k, l, n, m)` of a cycle in `ℝ^σ` (Definition 2.1,
+`parabolic1.tex:1596`). -/
 @[ext]
 structure CycleCoeffs (R : Type*) where
   /-- Quadratic coefficient `k` of `u² - σ v²`. -/
@@ -1213,15 +1236,17 @@ structure CycleCoeffs (R : Type*) where
   /-- Constant term `m` of the cycle quadric. -/
   m : R
 
-/-- Real quadratic form `k(u² - σ v²) - 2 l u - 2 n v + m` defining a cycle in `ℝ^σ`. -/
+/-- Real quadratic form `k(u² - σ v²) - 2 l u - 2 n v + m` defining a cycle in `ℝ^σ`
+(Definition 2.1, Eq. (2.10b), `parabolic1.tex:1596,1606`). -/
 def cycleQuadric {R : Type*} [CommRing R] (σ : R) (c : CycleCoeffs R) (p : R × R) : R :=
   c.k * (p.1 ^ 2 - σ * p.2 ^ 2) - 2 * c.l * p.1 - 2 * c.n * p.2 + c.m
 
 theorem cycleQuadric_def {R : Type*} [CommRing R] (σ : R) (c : CycleCoeffs R) (p : R × R) :
     cycleQuadric σ c p =
-      c.k * (p.1 ^ 2 - σ * p.2 ^ 2) - 2 * c.l * p.1 - 2 * c.n * p.2 + c.m := rfl
+      c.k * (p.1 ^ 2 - σ * p.2 ^ 2) - 2 * c.l * p.1 - 2 * c.n * p.2 + c.m := by rfl
 
-/-- The Clifford equation `-k w² - 2(l u + n v) + m = 0` matches `cycleQuadric σ c p = 0`. -/
+/-- The Clifford equation `-k w² - 2(l u + n v) + m = 0` matches `cycleQuadric σ c p = 0`
+(Eq. (2.10a), `parabolic1.tex:1601`). -/
 theorem cycleQuadric_iff_clifford {R : Type*} [CommRing R] (σ : R) (c : CycleCoeffs R)
     (p : R × R) :
     cycleQuadric σ c p = 0 ↔
@@ -1244,7 +1269,8 @@ theorem cycleQuadric_iff_clifford {R : Type*} [CommRing R] (σ : R) (c : CycleCo
     simpa using congrArg cliffRe h
 
 /-- The pure Clifford equation `K w² + L w - w L + M = 0` with `K = -k e₀₁`, `L = -n e₀ + l e₁`,
-`M = m e₀₁` is equivalent to `cycleQuadric σ c p = 0`. -/
+`M = m e₀₁` is equivalent to `cycleQuadric σ c p = 0` (Eq. (2.10c),
+`parabolic1.tex:1612`). -/
 theorem cycleQuadric_iff_compl {R : Type*} [CommRing R] (σ : R) (c : CycleCoeffs R)
     (p : R × R) :
     cycleQuadric σ c p = 0 ↔
@@ -1334,28 +1360,29 @@ def transformCycleCoeffs {R : Type*} [CommRing R] (c : CycleCoeffs R)
 theorem transformCycleCoeffs_k {R : Type*} [CommRing R] (c : CycleCoeffs R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     (transformCycleCoeffs c g).k =
-      g.1 1 1 ^ 2 * c.k + 2 * g.1 1 0 * g.1 1 1 * c.l + g.1 1 0 ^ 2 * c.m := rfl
+      g.1 1 1 ^ 2 * c.k + 2 * g.1 1 0 * g.1 1 1 * c.l + g.1 1 0 ^ 2 * c.m := by rfl
 
 @[simp]
 theorem transformCycleCoeffs_l {R : Type*} [CommRing R] (c : CycleCoeffs R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     (transformCycleCoeffs c g).l =
       g.1 0 1 * g.1 1 1 * c.k + (g.1 0 0 * g.1 1 1 + g.1 0 1 * g.1 1 0) * c.l +
-        g.1 0 0 * g.1 1 0 * c.m := rfl
+        g.1 0 0 * g.1 1 0 * c.m := by rfl
 
 @[simp]
 theorem transformCycleCoeffs_n {R : Type*} [CommRing R] (c : CycleCoeffs R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
-    (transformCycleCoeffs c g).n = c.n := rfl
+    (transformCycleCoeffs c g).n = c.n := by rfl
 
 @[simp]
 theorem transformCycleCoeffs_m {R : Type*} [CommRing R] (c : CycleCoeffs R)
     (g : Matrix.SpecialLinearGroup (Fin 2) R) :
     (transformCycleCoeffs c g).m =
-      g.1 0 1 ^ 2 * c.k + 2 * g.1 0 0 * g.1 0 1 * c.l + g.1 0 0 ^ 2 * c.m := rfl
+      g.1 0 1 ^ 2 * c.k + 2 * g.1 0 0 * g.1 0 1 * c.l + g.1 0 0 ^ 2 * c.m := by rfl
 
 /-- Exact covariance identity `D * Q(g·c, g·p) = Q(c, p)` where
-`D = cliffNormSq (moebiusDenom σ g p)`. -/
+`D = cliffNormSq (moebiusDenom σ g p)` (Lemma 2.7,
+`parabolic1.tex:1679`). -/
 theorem cycleQuadric_transformCycleCoeffs {K : Type*} [Field K] (σ : K) (c : CycleCoeffs K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) (p : K × K)
     (hden : cliffNormSq (moebiusDenom σ g p) ≠ 0) :
@@ -1439,10 +1466,10 @@ theorem cycleQuadric_transformCycleCoeffs {K : Type*} [Field K] (σ : K) (c : Cy
         ring
   linear_combination h1 + D * hmid
 
-/-- Möbius transformations in `SL(2, K)` preserve the family of cycles in `K × K`: for every
-cycle `c` and `g ∈ SL(2, K)`, `c' = transformCycleCoeffs c g` satisfies
-`cycleQuadric σ c p = 0 ↔ cycleQuadric σ c' (moebiusAct σ g p) = 0` whenever
-`cliffNormSq (moebiusDenom σ g p) ≠ 0`. -/
+/-- Möbius transformations in `SL(2, K)` preserve the family of cycles in `K × K` (Lemma 2.7,
+`parabolic1.tex:1679`): for `c` and `g ∈ SL(2, K)`,
+`c' = transformCycleCoeffs c g` satisfies
+`cycleQuadric σ c p = 0 ↔ cycleQuadric σ c' (moebiusAct σ g p) = 0` when `cliffNormSq ≠ 0`. -/
 theorem moebiusAct_preserves_cycles {K : Type*} [Field K] (σ : K) (c : CycleCoeffs K)
     (g : Matrix.SpecialLinearGroup (Fin 2) K) :
     ∃ c' : CycleCoeffs K, ∀ p : K × K,

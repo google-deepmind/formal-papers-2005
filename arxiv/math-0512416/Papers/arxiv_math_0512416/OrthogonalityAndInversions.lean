@@ -40,23 +40,24 @@ in Lean under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-math_0512416».isCycleOrthogonal_self_iff_cycleDet`,
-  `Papers.«arxiv-math_0512416».isCycleOrthogonal_double_perp_iff`,
-  `Papers.«arxiv-math_0512416».isCycleOrthogonal_zeroRadiusCycle_iff_center`,
-  `Papers.«arxiv-math_0512416».projCycle_intertwines_orthogonality`,
-  `Papers.«arxiv-math_0512416».projCycle_map_ext_of_zeroRadiusCycle`,
-  `Papers.«arxiv-math_0512416».ghostCycle`, `Papers.«arxiv-math_0512416».cycleFracAct`,
-  `Papers.«arxiv-math_0512416».ghostCycle_tangent_passes_center`,
-  `Papers.«arxiv-math_0512416».cycleConjCoeffs`, `Papers.«arxiv-math_0512416».fscMatrix_conj_eq`,
-  `Papers.«arxiv-math_0512416».cycleConjCoeffs_zeroRadiusCycle`,
-  `Papers.«arxiv-math_0512416».isCycleOrthogonal_inversion_invariance`,
-  `Papers.«arxiv-math_0512416».realLineConjCycle_properties`,
-  `Papers.«arxiv-math_0512416».yaglomInversion2nd_eq_comp_three`.
+- `Papers.arxiv_math_0512416.isCycleOrthogonal_self_iff_cycleDet`,
+  `Papers.arxiv_math_0512416.isCycleOrthogonal_double_perp_iff`,
+  `Papers.arxiv_math_0512416.isCycleOrthogonal_zeroRadiusCycle_iff_center`,
+  `Papers.arxiv_math_0512416.projCycle_intertwines_orthogonality_at`,
+  `Papers.arxiv_math_0512416.projCycle_intertwines_orthogonality`,
+  `Papers.arxiv_math_0512416.projCycle_map_ext_of_zeroRadiusCycle`,
+  `Papers.arxiv_math_0512416.ghostCycle`, `Papers.arxiv_math_0512416.cycleFracAct`,
+  `Papers.arxiv_math_0512416.ghostCycle_tangent_passes_center`,
+  `Papers.arxiv_math_0512416.cycleConjCoeffs`, `Papers.arxiv_math_0512416.fscMatrix_conj_eq`,
+  `Papers.arxiv_math_0512416.cycleConjCoeffs_zeroRadiusCycle`,
+  `Papers.arxiv_math_0512416.isCycleOrthogonal_inversion_invariance`,
+  `Papers.arxiv_math_0512416.realLineConjCycle_properties`,
+  `Papers.arxiv_math_0512416.yaglomInversion2nd_eq_comp_three`.
 
 ## Source correspondence
 
-- `sigma10-076.tex`, §4.1 (lines 1661–1821) and §4.2
-  (lines 1823–2046).
+- `parabolic1.tex`, §4.1 (Section 4.1, lines 2339–2465) and §4.2
+  (Section 4.2, lines 2467–2686).
 
 ## Formalization notes
 
@@ -66,7 +67,7 @@ this module (`errata_lemma4_5_counterexample`, `errata_prop4_9_counterexample`,
 `errata_prop4_17_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_math_0512416
 
@@ -101,16 +102,16 @@ private lemma ker_subset_ker_iff_smul {K : Type*} [Field K] (a b : Fin 4 → K) 
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by simp [mul_assoc]
     rw [hsum, hx, mul_zero]
 
-/-- Self-orthogonality of a cycle over a field of characteristic `≠ 2` is equivalent to vanishing
-of its Clifford determinant `cycleDet`. -/
+/-- Self-orthogonality of a cycle over a field of char `≠ 2` (Corollary 4.1, `parabolic1.tex:2339`)
+holds iff its Clifford determinant `cycleDet` vanishes. -/
 theorem isCycleOrthogonal_self_iff_cycleDet {K : Type*} [Field K] [NeZero (2 : K)]
     (σ_c s : K) (c : CycleCoeffs K) :
     IsCycleOrthogonal σ_c s c c ↔ cycleDet σ_c s c = 0 := by
   rw [isCycleOrthogonal_def, cycleInnerRe_self, mul_eq_zero]
   simp [neg_ne_zero.mpr (NeZero.ne (2 : K))]
 
-/-- Every `k`-normalized (`k = 1`) self-orthogonal cycle with `s² = 1` over a field of
-characteristic `≠ 2` is the `σ_c`-zero-radius cycle `zeroRadiusCycle σ_c (c.l, c.n)`. -/
+/-- Every `k`-normalized (`k = 1`) self-orthogonal cycle with `s² = 1` (Corollary 4.1,
+`parabolic1.tex:2339`) over a field of char `≠ 2` is `zeroRadiusCycle σ_c (c.l, c.n)`. -/
 theorem isCycleOrthogonal_self_iff_zeroRadiusCycle {K : Type*} [Field K] [NeZero (2 : K)]
     (σ_c : K) {s : K} (hs : s ^ 2 = 1) {c : CycleCoeffs K} (hk : c.k = 1) :
     IsCycleOrthogonal σ_c s c c ↔ c = zeroRadiusCycle σ_c (c.l, c.n) := by
@@ -257,8 +258,8 @@ theorem cycleQuadric_realAxis_iff_of_proportional {K : Type*} [Field K] (σ : K)
     simp only [cycleQuadric_def, hk, hl, hm]; ring
   rw [hq, mul_eq_zero]; simp [hr]
 
-/-- Repaired zero-radius orthogonality criterion: for `s² = 1`, `c` is `σ_c`-orthogonal to the
-`σ`-zero-radius cycle `zeroRadiusCycle σ p` iff
+/-- Zero-radius orthogonality criterion (Lemma 4.3,
+Eq. (4.4)): for `s² = 1`, `c` is `σ_c`-orthogonal to `zeroRadiusCycle σ p` iff
 `c.k * (p.1 ^ 2 - σ * p.2 ^ 2) - 2 * c.l * p.1 + 2 * σ_c * c.n * p.2 + c.m = 0`. -/
 theorem isCycleOrthogonal_zeroRadiusCycle_iff {R : Type*} [CommRing R] (σ_c σ : R) {s : R}
     (hs : s ^ 2 = 1) (c : CycleCoeffs R) (p : R × R) :
@@ -268,10 +269,9 @@ theorem isCycleOrthogonal_zeroRadiusCycle_iff {R : Type*} [CommRing R] (σ_c σ 
     zeroRadiusCycle_n, zeroRadiusCycle_m]
   constructor <;> intro h <;> linear_combination h
 
-/-- Incidence reformulation of zero-radius orthogonality: whenever `σ * σ_c ^ 2 = σ` (which holds
-whenever `σ_c ∈ {-1, 1}` or `σ = 0`), `c` is `σ_c`-orthogonal to `zeroRadiusCycle σ p` (`s² = 1`)
-iff the `σ`-quadric of `c` passes through `cycleCenter σ_c (zeroRadiusCycle σ p) = (p.1, -σ_c p.2)`.
--/
+/-- Incidence form of zero-radius orthogonality (Lemma 4.3,
+Eq. (4.4)): when `σ * σ_c ^ 2 = σ`, `c` is `σ_c`-orthogonal to
+`zeroRadiusCycle σ p` iff `cycleQuadric σ c (cycleCenter σ_c (zeroRadiusCycle σ p)) = 0`. -/
 theorem isCycleOrthogonal_zeroRadiusCycle_iff_center {K : Type*} [Field K] (σ_c σ : K) {s : K}
     (hs : s ^ 2 = 1) (hσσ : σ * σ_c ^ 2 = σ) (c : CycleCoeffs K) (p : K × K) :
     IsCycleOrthogonal σ_c s c (zeroRadiusCycle σ p) ↔
@@ -314,7 +314,7 @@ def IsProjCycleOrthogonal {K : Type*} [Field K] (σ_c s : K) (q q' : ProjCycle K
   IsCycleOrthogonal σ_c s q.rep q'.rep
 
 theorem isProjCycleOrthogonal_def {K : Type*} [Field K] (σ_c s : K) (q q' : ProjCycle K) :
-    IsProjCycleOrthogonal σ_c s q q' ↔ IsCycleOrthogonal σ_c s q.rep q'.rep := Iff.rfl
+    IsProjCycleOrthogonal σ_c s q q' ↔ IsCycleOrthogonal σ_c s q.rep q'.rep := by exact Iff.rfl
 
 @[simp]
 theorem isProjCycleOrthogonal_mk {K : Type*} [Field K] (σ_c s : K)
@@ -333,11 +333,84 @@ theorem isProjCycleOrthogonal_mk {K : Type*} [Field K] (σ_c s : K)
   · intro h; exact mul_left_cancel₀ huv (by linear_combination h)
   · intro h; linear_combination (u : K) * (v : K) * h
 
-/-- Point-space extrapolation from orthogonality-preserving maps of `ProjCycle K`: if `σ² = 1`,
-`s² = 1`, and `T : ProjCycle K → ProjCycle K` preserves `IsProjCycleOrthogonal σ s` and maps finite
-`σ`-zero-radius cycles to finite cycles (`k ≠ 0`), then `T` maps every `σ`-zero-radius cycle to a
-`σ`-zero-radius cycle and induces `T_pt : K × K → K × K` intertwining `projCycleLocus σ`:
-`p ∈ projCycleLocus σ q ↔ T_pt p ∈ projCycleLocus σ (T q)`. -/
+/-- Pointwise regular-point intertwining for an arbitrary orthogonality-preserving map
+`T : ProjCycle K → ProjCycle K` (Proposition 4.1, Eq. (4.5)): at any `p : K × K` where
+`(T [Z^σ(p.1, -σ * p.2)]).rep.k ≠ 0` (i.e., `T` does not map `Z^σ(p.1, -σ * p.2)` to `Z_∞`),
+`T` maps `[Z^σ(p.1, -σ * p.2)]` to `[Z^σ((T_pt p).1, -σ * (T_pt p).2)]` and intertwines
+`projCycleLocus σ` at `p`. -/
+theorem projCycle_intertwines_orthogonality_at {K : Type*} [Field K] [NeZero (2 : K)]
+    {σ s : K} (hσ : σ ^ 2 = 1) (hs : s ^ 2 = 1)
+    (T : ProjCycle K → ProjCycle K)
+    (hT : ∀ q q' : ProjCycle K,
+      IsProjCycleOrthogonal σ s (T q) (T q') ↔ IsProjCycleOrthogonal σ s q q')
+    (p : K × K)
+    (hfin_p : (T (Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
+      (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2)))).rep.k ≠ 0) :
+    let T_pt : K × K → K × K := fun p =>
+      cycleCenter σ
+        (T (Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
+          (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2)))).rep
+    T (Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
+        (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2))) =
+      Projectivization.mk K (zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2))
+        (zeroRadiusCycle_ne_zero σ _) ∧
+    (∀ q : ProjCycle K,
+      p ∈ projCycleLocus σ q ↔ T_pt p ∈ projCycleLocus σ (T q)) := by
+  intro T_pt
+  have hσσ : σ * σ ^ 2 = σ := by rw [hσ, mul_one]
+  set zp := Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
+    (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2))
+  set r := (T zp).rep
+  have hzself : IsProjCycleOrthogonal σ s zp zp := by
+    rw [isProjCycleOrthogonal_mk, isCycleOrthogonal_self_iff_cycleDet]
+    exact cycleDet_zeroRadiusCycle σ hs _
+  have hrdet : cycleDet σ s r = 0 :=
+    (isCycleOrthogonal_self_iff_cycleDet σ s r).mp ((hT zp zp).mpr hzself)
+  have hr_eq : r = r.k • zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2) := by
+    have h1 : (T_pt p).1 = r.l / r.k := by dsimp [T_pt]; rw [cycleCenter_fst]
+    have h2 : -σ * (T_pt p).2 = r.n / r.k := by
+      dsimp [T_pt]; rw [cycleCenter_snd]
+      calc -σ * (-σ * r.n / r.k) = σ ^ 2 * r.n / r.k := by ring
+        _ = r.n / r.k := by rw [hσ, one_mul]
+    rw [h1, h2]; ext
+    · simp
+    · simp [mul_div_cancel₀ _ hfin_p]
+    · simp [mul_div_cancel₀ _ hfin_p]
+    · simp only [CycleCoeffs.smul_m, zeroRadiusCycle_m, smul_eq_mul]
+      rw [cycleDet_def, hs, mul_one] at hrdet; field_simp [hfin_p]; linear_combination -hrdet
+  have himg : T zp = Projectivization.mk K (zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2))
+      (zeroRadiusCycle_ne_zero σ _) := by
+    conv_lhs => rw [← (T zp).mk_rep]
+    exact (Projectivization.mk_eq_mk_iff K _ _ _ _).mpr ⟨Units.mk0 r.k hfin_p, hr_eq.symm⟩
+  refine ⟨himg, fun q => ?_⟩
+  have hp_cent : cycleCenter σ (zeroRadiusCycle σ (p.1, -σ * p.2)) = p := by
+    rw [cycleCenter_zeroRadiusCycle]; ext
+    · rfl
+    · dsimp; linear_combination p.2 * hσ
+  have hTp_cent : cycleCenter σ (zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2)) = T_pt p := by
+    rw [cycleCenter_zeroRadiusCycle]; ext
+    · rfl
+    · dsimp; linear_combination (T_pt p).2 * hσ
+  calc
+    p ∈ projCycleLocus σ q ↔
+        cycleQuadric σ q.rep (cycleCenter σ (zeroRadiusCycle σ (p.1, -σ * p.2))) = 0 := by
+      conv_lhs => rw [← q.mk_rep, mem_projCycleLocus_iff_mk σ q.rep q.rep_ne_zero, ← hp_cent]
+    _ ↔ IsProjCycleOrthogonal σ s q zp := by
+      rw [← isCycleOrthogonal_zeroRadiusCycle_iff_center σ σ hs hσσ,
+        ← isProjCycleOrthogonal_mk σ s q.rep_ne_zero (zeroRadiusCycle_ne_zero σ _), q.mk_rep]
+    _ ↔ IsProjCycleOrthogonal σ s (T q) (T zp) := (hT q zp).symm
+    _ ↔ T_pt p ∈ projCycleLocus σ (T q) := by
+      conv_lhs => rw [himg, ← (T q).mk_rep]
+      rw [isProjCycleOrthogonal_mk σ s (T q).rep_ne_zero (zeroRadiusCycle_ne_zero σ _),
+        isCycleOrthogonal_zeroRadiusCycle_iff_center σ σ hs hσσ, hTp_cent,
+        ← mem_projCycleLocus_iff_mk σ (T q).rep (T q).rep_ne_zero, (T q).mk_rep]
+
+/-- Point-space extrapolation from orthogonality-preserving maps of `ProjCycle K` (Prop. 4.1,
+Eq. (4.5)): if `σ² = 1`, `s² = 1`, and `T` preserves `IsProjCycleOrthogonal σ s` and maps
+all finite zero-radius cycles to `k ≠ 0` cycles (`hfin`, excluding maps with finite poles such
+as unit-cycle inversion sending `Z(0, 0)` to `Z_∞`; cf. `projCycle_intertwines_orthogonality_at`
+for the unguarded regular-point version), then `T` maps zero-radius cycles to zero-radius cycles
+and intertwines `projCycleLocus σ` via the total affine map `T_pt`. -/
 theorem projCycle_intertwines_orthogonality {K : Type*} [Field K] [NeZero (2 : K)]
     {σ s : K} (hσ : σ ^ 2 = 1) (hs : s ^ 2 = 1)
     (T : ProjCycle K → ProjCycle K)
@@ -357,60 +430,8 @@ theorem projCycle_intertwines_orthogonality {K : Type*} [Field K] [NeZero (2 : K
     (∀ (q : ProjCycle K) (p : K × K),
       p ∈ projCycleLocus σ q ↔ T_pt p ∈ projCycleLocus σ (T q)) := by
   intro T_pt
-  have hσσ : σ * σ ^ 2 = σ := by rw [hσ, mul_one]
-  have himg : ∀ p : K × K,
-      T (Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
-          (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2))) =
-        Projectivization.mk K (zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2))
-          (zeroRadiusCycle_ne_zero σ _) := by
-    intro p
-    set zp := Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
-      (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2))
-    set r := (T zp).rep
-    have hrk : r.k ≠ 0 := hfin (p.1, -σ * p.2)
-    have hzself : IsProjCycleOrthogonal σ s zp zp := by
-      rw [isProjCycleOrthogonal_mk, isCycleOrthogonal_self_iff_cycleDet]
-      exact cycleDet_zeroRadiusCycle σ hs _
-    have hrdet : cycleDet σ s r = 0 :=
-      (isCycleOrthogonal_self_iff_cycleDet σ s r).mp ((hT zp zp).mpr hzself)
-    have hr_eq : r = r.k • zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2) := by
-      have h1 : (T_pt p).1 = r.l / r.k := rfl
-      have h2 : -σ * (T_pt p).2 = r.n / r.k := by
-        change -σ * (-σ * r.n / r.k) = r.n / r.k
-        calc -σ * (-σ * r.n / r.k) = σ ^ 2 * r.n / r.k := by ring
-          _ = r.n / r.k := by rw [hσ, one_mul]
-      rw [h1, h2]; ext
-      · simp
-      · simp [mul_div_cancel₀ _ hrk]
-      · simp [mul_div_cancel₀ _ hrk]
-      · simp only [CycleCoeffs.smul_m, zeroRadiusCycle_m, smul_eq_mul]
-        rw [cycleDet_def, hs, mul_one] at hrdet; field_simp [hrk]; linear_combination -hrdet
-    conv_lhs => rw [← (T zp).mk_rep]
-    exact (Projectivization.mk_eq_mk_iff K _ _ _ _).mpr ⟨Units.mk0 r.k hrk, hr_eq.symm⟩
-  refine ⟨himg, fun q p => ?_⟩
-  set zp := Projectivization.mk K (zeroRadiusCycle σ (p.1, -σ * p.2))
-    (zeroRadiusCycle_ne_zero σ (p.1, -σ * p.2))
-  have hp_cent : cycleCenter σ (zeroRadiusCycle σ (p.1, -σ * p.2)) = p := by
-    rw [cycleCenter_zeroRadiusCycle]; ext
-    · rfl
-    · dsimp; linear_combination p.2 * hσ
-  have hTp_cent : cycleCenter σ (zeroRadiusCycle σ ((T_pt p).1, -σ * (T_pt p).2)) = T_pt p := by
-    rw [cycleCenter_zeroRadiusCycle]; ext
-    · rfl
-    · dsimp; linear_combination (T_pt p).2 * hσ
-  calc
-    p ∈ projCycleLocus σ q ↔
-        cycleQuadric σ q.rep (cycleCenter σ (zeroRadiusCycle σ (p.1, -σ * p.2))) = 0 := by
-      conv_lhs => rw [← q.mk_rep, mem_projCycleLocus_iff_mk σ q.rep q.rep_ne_zero, ← hp_cent]
-    _ ↔ IsProjCycleOrthogonal σ s q zp := by
-      rw [← isCycleOrthogonal_zeroRadiusCycle_iff_center σ σ hs hσσ,
-        ← isProjCycleOrthogonal_mk σ s q.rep_ne_zero (zeroRadiusCycle_ne_zero σ _), q.mk_rep]
-    _ ↔ IsProjCycleOrthogonal σ s (T q) (T zp) := (hT q zp).symm
-    _ ↔ T_pt p ∈ projCycleLocus σ (T q) := by
-      conv_lhs => rw [himg p, ← (T q).mk_rep]
-      rw [isProjCycleOrthogonal_mk σ s (T q).rep_ne_zero (zeroRadiusCycle_ne_zero σ _),
-        isCycleOrthogonal_zeroRadiusCycle_iff_center σ σ hs hσσ, hTp_cent,
-        ← mem_projCycleLocus_iff_mk σ (T q).rep (T q).rep_ne_zero, (T q).mk_rep]
+  refine ⟨fun p => (projCycle_intertwines_orthogonality_at hσ hs T hT p (hfin _)).1,
+    fun q p => (projCycle_intertwines_orthogonality_at hσ hs T hT p (hfin _)).2 q⟩
 
 private lemma cycleInnerRe_linComb (σ_c s a₁ a₂ a₃ : ℝ) (w₁ w₂ w₃ x : CycleCoeffs ℝ) :
     cycleInnerRe σ_c s (a₁ • w₁ + a₂ • w₂ + a₃ • w₃) x =
@@ -843,16 +864,16 @@ def ghostCycle {R : Type*} [CommRing R] (σ σ_c : R) (c : CycleCoeffs R) : Cycl
   ⟨c.k, c.l, σ * σ_c * c.n, c.m⟩
 
 theorem ghostCycle_def {R : Type*} [CommRing R] (σ σ_c : R) (c : CycleCoeffs R) :
-    ghostCycle σ σ_c c = ⟨c.k, c.l, σ * σ_c * c.n, c.m⟩ := rfl
+    ghostCycle σ σ_c c = ⟨c.k, c.l, σ * σ_c * c.n, c.m⟩ := by rfl
 
 @[simp] theorem ghostCycle_k {R : Type*} [CommRing R] (σ σ_c : R) (c : CycleCoeffs R) :
-    (ghostCycle σ σ_c c).k = c.k := rfl
+    (ghostCycle σ σ_c c).k = c.k := by rfl
 @[simp] theorem ghostCycle_l {R : Type*} [CommRing R] (σ σ_c : R) (c : CycleCoeffs R) :
-    (ghostCycle σ σ_c c).l = c.l := rfl
+    (ghostCycle σ σ_c c).l = c.l := by rfl
 @[simp] theorem ghostCycle_n {R : Type*} [CommRing R] (σ σ_c : R) (c : CycleCoeffs R) :
-    (ghostCycle σ σ_c c).n = σ * σ_c * c.n := rfl
+    (ghostCycle σ σ_c c).n = σ * σ_c * c.n := by rfl
 @[simp] theorem ghostCycle_m {R : Type*} [CommRing R] (σ σ_c : R) (c : CycleCoeffs R) :
-    (ghostCycle σ σ_c c).m = c.m := rfl
+    (ghostCycle σ σ_c c).m = c.m := by rfl
 
 /-- Polarized bilinear tangent-line form of a cycle `c'` in `ℝ^σ` at a point `p₀`: for `p₀` on
 `cycleQuadric σ c'`, `{q | cycleTangentAt σ c' p₀ q = 0}` is the tangent line to `c'` at `p₀`. -/
@@ -861,21 +882,17 @@ def cycleTangentAt {R : Type*} [CommRing R] (σ : R) (c' : CycleCoeffs R) (p₀ 
 
 theorem cycleTangentAt_def {R : Type*} [CommRing R] (σ : R) (c' : CycleCoeffs R) (p₀ q : R × R) :
     cycleTangentAt σ c' p₀ q =
-      c'.k * (p₀.1 * q.1 - σ * p₀.2 * q.2) - c'.l * (p₀.1 + q.1) - c'.n * (p₀.2 + q.2) + c'.m :=
-  rfl
+      c'.k * (p₀.1 * q.1 - σ * p₀.2 * q.2) - c'.l * (p₀.1 + q.1) - c'.n * (p₀.2 + q.2) + c'.m
+  := by rfl
 
 @[simp] theorem cycleTangentAt_self {R : Type*} [CommRing R] (σ : R) (c' : CycleCoeffs R)
     (p₀ : R × R) : cycleTangentAt σ c' p₀ p₀ = cycleQuadric σ c' p₀ := by
   simp only [cycleTangentAt_def, cycleQuadric_def]; ring
 
-/-- Defining invariants and properties of `ghostCycle`:
-1. When `σ ∈ {-1, 1}`, `cycleCenter (chiSign σ) (ghostCycle σ σ_c c) = cycleCenter σ_c c` and
-   `cycleDet σ 1 (ghostCycle σ σ_c c) = cycleDet σ σ_c c` (repairing `χ(σ_c)` to `σ_c` at
-   `σ_c = 0`).
-2. When `σ * σ_c = 1`, `ghostCycle σ σ_c c = c`.
-3. `ghostCycle σ σ_c c` and `c` have identical roots (`k z² - 2 l z + m` over any algebra, and
-   identical real-axis values
-   `cycleQuadric σ (ghostCycle σ σ_c c) (u, 0) = cycleQuadric σ c (u, 0)`). -/
+/-- Defining invariants of `ghostCycle` (Proposition 4.2(1)): for `σ ∈ {-1, 1}`, `cycleCenter
+(chiSign σ)` equals
+`cycleCenter σ_c c` and `cycleDet σ 1` matches `cycleDet σ σ_c c` (repairing `χ(σ_c)` to `σ_c`);
+when `σ * σ_c = 1`, `ghostCycle = c`; real-axis values and quadratic roots are preserved. -/
 theorem ghostCycle_defining_properties (σ σ_c : ℝ) (c : CycleCoeffs ℝ) :
     ((σ = -1 ∨ σ = 1) →
       cycleCenter (chiSign σ) (ghostCycle σ σ_c c) = cycleCenter σ_c c ∧
@@ -891,11 +908,10 @@ theorem ghostCycle_defining_properties (σ σ_c : ℝ) (c : CycleCoeffs ℝ) :
   · rcases hσ with rfl | rfl <;> (simp only [cycleDet_def, ghostCycle_k, ghostCycle_l,
       ghostCycle_n, ghostCycle_m]; ring)
 
-/-- Local tangent-line characterization of `σ_c`-orthogonality via `ghostCycle`: for any field `K`,
-any `σ, σ_c : K`, any cycles `c, c' : CycleCoeffs K` (`c.k ≠ 0`) with
-`IsCycleOrthogonal σ_c 1 c c'`, and any intersection point `p₀` of `c'` and `ghostCycle σ σ_c c`,
-the tangent line to `c'` at `p₀` passes through `cycleCenter σ_c c` (which equals
-`cycleCenter σ (ghostCycle σ σ_c c)` whenever `σ ^ 2 = 1`). -/
+/-- Tangent-line characterization of `σ_c`-orthogonality (Remark 4.1):
+for any field `K`, `σ, σ_c : K`, `c, c'` (`c.k ≠ 0`) with `IsCycleOrthogonal σ_c 1 c c'`, and `p₀`
+on `c'` and `ghostCycle σ σ_c c`, the tangent to `c'` at `p₀` passes through `cycleCenter σ_c c`
+(which equals `cycleCenter σ (ghostCycle σ σ_c c)` when `σ ^ 2 = 1`). -/
 theorem ghostCycle_tangent_passes_center {K : Type*} [Field K] [NeZero (2 : K)]
     (σ σ_c : K) {c c' : CycleCoeffs K} (hk : c.k ≠ 0)
     (horth : IsCycleOrthogonal σ_c 1 c c') {p₀ : K × K}
@@ -953,9 +969,9 @@ theorem errata_prop4_9_counterexample :
       by rw [cycleTangentAt_def, cycleCenter_def]; norm_num [ghostCycle_def]⟩
     rw [isCycleOrthogonal_iff_coeffs (-1 : ℝ) (by norm_num)]; norm_num
 
-/-- Boundary symmetry of ghost cycles when `σ * σ_c = 0`: `ghostCycle σ σ_c c` has `n = 0`, so its
-`σ`-quadric is symmetric under reflection `(u, v) ↦ (u, -v)` in the real axis and its `0`-centre
-lies on the real axis `v = 0`. -/
+/-- Boundary symmetry of ghost cycles when `σ * σ_c = 0` (Remark 4.2):
+`ghostCycle σ σ_c c` has `n = 0`, so its `σ`-quadric is symmetric under `(u, v) ↦ (u, -v)` and
+its `0`-centre lies on `v = 0`. -/
 theorem ghostCycle_real_line_symmetry {K : Type*} [Field K] (σ σ_c : K) (h0 : σ * σ_c = 0)
     (c : CycleCoeffs K) (u v : K) :
     cycleQuadric σ (ghostCycle σ σ_c c) (u, -v) = cycleQuadric σ (ghostCycle σ σ_c c) (u, v) ∧
@@ -978,7 +994,7 @@ def cycleFracNumer {R : Type*} [CommRing R] (σ s : R) (c : CycleCoeffs R) (p : 
 
 theorem cycleFracNumer_def {R : Type*} [CommRing R] (σ s : R) (c : CycleCoeffs R) (p : R × R) :
     cycleFracNumer σ s c p = (c.l • e₀ R σ + (s * c.n) • e₁ R σ) * planeVec R σ p +
-      algebraMap R (EPHClifford R σ) c.m := rfl
+      algebraMap R (EPHClifford R σ) c.m := by rfl
 
 /-- Denominator `k (u e₀ + v e₁) - (l e₀ + s n e₁)` of the cycle fractional-linear transformation
 in `EPHClifford R σ`. -/
@@ -988,7 +1004,7 @@ def cycleFracDenom {R : Type*} [CommRing R] (σ s : R) (c : CycleCoeffs R) (p : 
 
 theorem cycleFracDenom_def {R : Type*} [CommRing R] (σ s : R) (c : CycleCoeffs R) (p : R × R) :
     cycleFracDenom σ s c p = algebraMap R (EPHClifford R σ) c.k * planeVec R σ p -
-      (c.l • e₀ R σ + (s * c.n) • e₁ R σ) := rfl
+      (c.l • e₀ R σ + (s * c.n) • e₁ R σ) := by rfl
 
 theorem cycleFracDenom_eq_planeVec {R : Type*} [CommRing R] (σ s : R) (c : CycleCoeffs R)
     (p : R × R) :
@@ -1007,7 +1023,7 @@ def cycleFracCliff {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K) (p : K �
   cliffDiv (cycleFracNumer σ s c p) (cycleFracDenom σ s c p)
 
 theorem cycleFracCliff_def {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K) (p : K × K) :
-    cycleFracCliff σ s c p = cliffDiv (cycleFracNumer σ s c p) (cycleFracDenom σ s c p) := rfl
+    cycleFracCliff σ s c p = cliffDiv (cycleFracNumer σ s c p) (cycleFracDenom σ s c p) := by rfl
 
 @[simp] theorem cliffRe_cycleFracCliff {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K)
     (p : K × K) : cliffRe (cycleFracCliff σ s c p) = 0 := by
@@ -1019,13 +1035,14 @@ theorem cycleFracCliff_def {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K) 
   simp [cycleFracCliff_def, cliffDiv_def, cliffInv_def, cycleFracNumer_def,
     cycleFracDenom_eq_planeVec]
 
-/-- Coordinate fractional-linear action `(u, v) ↦ C^s_σ(u, v)` of a cycle `c` on `K × K`. -/
+/-- Fractional-linear action `(u, v) ↦ C^s_σ(u, v)` (Eq. (4.7),
+Definition 4.2). -/
 def cycleFracAct {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K) (p : K × K) : K × K :=
   (cliffE0 (cycleFracCliff σ s c p), cliffE1 (cycleFracCliff σ s c p))
 
 theorem cycleFracAct_def {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K) (p : K × K) :
-    cycleFracAct σ s c p = (cliffE0 (cycleFracCliff σ s c p), cliffE1 (cycleFracCliff σ s c p)) :=
-  rfl
+    cycleFracAct σ s c p = (cliffE0 (cycleFracCliff σ s c p), cliffE1 (cycleFracCliff σ s c p))
+  := by rfl
 
 @[simp] theorem planeVec_cycleFracAct {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K)
     (p : K × K) : planeVec K σ (cycleFracAct σ s c p) = cycleFracCliff σ s c p := by
@@ -1050,8 +1067,9 @@ theorem cycleFracAct_snd {K : Type*} [Field K] (σ s : K) (c : CycleCoeffs K) (p
     -mul_eq_mul_right_iff]; ring
 
 /-- Polynomial cycle parameters representing matrix conjugation
-`C₁^{s₁}_{σ_c} C^s_{σ_c} C₁^{s₁}_{σ_c}` in `CycleCoeffs R` (for `s² = 1`, and for all `s` on
-`realLineCycle R`). -/
+`C₁^{s₁}_{σ_c} C^s_{σ_c} C₁^{s₁}_{σ_c}` (Definition 4.2,
+Eq. (4.8), Definition 4.2(1),
+Definition 4.2(2)). -/
 def cycleConjCoeffs {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c : CycleCoeffs R) :
     CycleCoeffs R :=
   let P := -c.l * c₁.l + σ_c * s * s₁ * c.n * c₁.n
@@ -1070,26 +1088,26 @@ theorem cycleConjCoeffs_def {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c :
         l := 2 * P * c₁.l + (Q - c₁.m * c₁.k) * c.l + (c₁.m * c.k + c.m * c₁.k) * c₁.l
         n := s * (2 * P * (s₁ * c₁.n) + (Q - c₁.m * c₁.k) * (s * c.n) +
           (c₁.m * c.k + c.m * c₁.k) * (s₁ * c₁.n))
-        m := 2 * P * c₁.m + Q * c.m + c₁.m ^ 2 * c.k } := rfl
+        m := 2 * P * c₁.m + Q * c.m + c₁.m ^ 2 * c.k } := by rfl
 
 @[simp] theorem cycleConjCoeffs_k {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c : CycleCoeffs R) :
     (cycleConjCoeffs σ_c s₁ s c₁ c).k = 2 * (-c.l * c₁.l + σ_c * s * s₁ * c.n * c₁.n) * c₁.k +
-      (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2) * c.k + c₁.k ^ 2 * c.m := rfl
+      (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2) * c.k + c₁.k ^ 2 * c.m := by rfl
 
 @[simp] theorem cycleConjCoeffs_l {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c : CycleCoeffs R) :
     (cycleConjCoeffs σ_c s₁ s c₁ c).l = 2 * (-c.l * c₁.l + σ_c * s * s₁ * c.n * c₁.n) * c₁.l +
       (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2 - c₁.m * c₁.k) * c.l +
-      (c₁.m * c.k + c.m * c₁.k) * c₁.l := rfl
+      (c₁.m * c.k + c.m * c₁.k) * c₁.l := by rfl
 
 @[simp] theorem cycleConjCoeffs_n {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c : CycleCoeffs R) :
     (cycleConjCoeffs σ_c s₁ s c₁ c).n =
       s * (2 * (-c.l * c₁.l + σ_c * s * s₁ * c.n * c₁.n) * (s₁ * c₁.n) +
         (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2 - c₁.m * c₁.k) * (s * c.n) +
-        (c₁.m * c.k + c.m * c₁.k) * (s₁ * c₁.n)) := rfl
+        (c₁.m * c.k + c.m * c₁.k) * (s₁ * c₁.n)) := by rfl
 
 @[simp] theorem cycleConjCoeffs_m {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c : CycleCoeffs R) :
     (cycleConjCoeffs σ_c s₁ s c₁ c).m = 2 * (-c.l * c₁.l + σ_c * s * s₁ * c.n * c₁.n) * c₁.m +
-      (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2) * c.m + c₁.m ^ 2 * c.k := rfl
+      (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2) * c.m + c₁.m ^ 2 * c.k := by rfl
 
 @[simp] theorem cycleConjCoeffs_smul_right {R : Type*} [CommRing R] (σ_c s₁ s r : R)
     (c₁ c : CycleCoeffs R) :
@@ -1101,7 +1119,7 @@ theorem cycleConjCoeffs_def {R : Type*} [CommRing R] (σ_c s₁ s : R) (c₁ c :
     cycleConjCoeffs σ_c s₁ s (r • c₁) c = (r ^ 2) • cycleConjCoeffs σ_c s₁ s c₁ c := by
   ext <;> simp [smul_eq_mul] <;> ring
 
-/-- FSCc matrix conjugation identity: when `s² = 1`,
+/-- FSCc matrix conjugation identity (Eq. (4.8)): when `s² = 1`,
 `fscMatrix σ_c s₁ c₁ * fscMatrix σ_c s c * fscMatrix σ_c s₁ c₁` equals
 `fscMatrix σ_c s (cycleConjCoeffs σ_c s₁ s c₁ c)`. -/
 theorem fscMatrix_conj_eq {R : Type*} [CommRing R] (σ_c s₁ : R) {s : R} (hs : s ^ 2 = 1)
@@ -1122,8 +1140,8 @@ theorem fscMatrix_conj_eq {R : Type*} [CommRing R] (σ_c s₁ : R) {s : R} (hs :
         (c₁.l ^ 2 - σ_c * s₁ ^ 2 * c₁.n ^ 2 - c₁.m * c₁.k) * (s * c.n) +
         (c₁.m * c.k + c.m * c₁.k) * (s₁ * c₁.n)) * hs
 
-/-- Projective involution property of cycle conjugation: iterating `cycleConjCoeffs` twice with
-`s² = 1` multiplies `c` by `cycleDet σ_c s₁ c₁ ^ 2`. -/
+/-- Projective involution of cycle conjugation (Eq. (4.8)): iterating twice
+with `s² = 1` multiplies `c` by `cycleDet σ_c s₁ c₁ ^ 2`. -/
 theorem cycleConjCoeffs_conj_self {R : Type*} [CommRing R] [IsDomain R] (σ_c s₁ : R) {s : R}
     (hs : s ^ 2 = 1) (c₁ c : CycleCoeffs R) :
     cycleConjCoeffs σ_c s₁ s c₁ (cycleConjCoeffs σ_c s₁ s c₁ c) =
@@ -1139,8 +1157,8 @@ theorem cycleInnerRe_cycleConjCoeffs {R : Type*} [CommRing R] [IsDomain R] (σ_c
     (simp only [cycleInnerRe_eq, cycleDet_def, cycleConjCoeffs_k, cycleConjCoeffs_l,
       cycleConjCoeffs_n, cycleConjCoeffs_m]; ring)
 
-/-- Non-degenerate cycle conjugation (`cycleDet σ_c s₁ c₁ ≠ 0`, `s² = 1`) preserves
-`IsCycleOrthogonal`. -/
+/-- Lemma 4.4(1): non-degenerate cycle conjugation preserves
+`IsCycleOrthogonal` (Definition 4.2(1)). -/
 theorem isCycleOrthogonal_cycleConjCoeffs_iff {R : Type*} [CommRing R] [IsDomain R]
     (σ_c s₁ : R) {s : R} (hs : s ^ 2 = 1) {c₁ : CycleCoeffs R}
     (hdet : cycleDet σ_c s₁ c₁ ≠ 0) (c c' : CycleCoeffs R) :
@@ -1149,9 +1167,8 @@ theorem isCycleOrthogonal_cycleConjCoeffs_iff {R : Type*} [CommRing R] [IsDomain
   rw [isCycleOrthogonal_def, isCycleOrthogonal_def, cycleInnerRe_cycleConjCoeffs σ_c s₁ hs,
     mul_eq_zero]; simp [pow_ne_zero 2 hdet]
 
-/-- Zero-radius cycle conjugation law: for `s₁² = 1`, `s₂² = 1`, and nonzero denominator norm
-`D = cliffNormSq (cycleFracDenom σ (s₁ * s₂) c p)`, conjugating `zeroRadiusCycle σ p` (with sign
-`s₁`) by `c` (with sign `s₂`) gives `D • zeroRadiusCycle σ (cycleFracAct σ (s₁ * s₂) c p)`. -/
+/-- Lemma 4.4(2): conjugating `zeroRadiusCycle σ p` (sign `s₁`)
+by `c` (sign `s₂`) gives `D • zeroRadiusCycle σ (cycleFracAct σ (s₁ * s₂) c p)` (`s₁²=s₂²=1`). -/
 theorem cycleConjCoeffs_zeroRadiusCycle {K : Type*} [Field K] (σ : K) {s₁ s₂ : K}
     (hs₁ : s₁ ^ 2 = 1) (hs₂ : s₂ ^ 2 = 1) (c : CycleCoeffs K) (p : K × K)
     (hden : cliffNormSq (cycleFracDenom σ (s₁ * s₂) c p) ≠ 0) :
@@ -1187,10 +1204,8 @@ private lemma isCycleOrthogonal_smul_right_iff {R : Type*} [CommRing R] [IsDomai
   exact ⟨fun h => mul_left_cancel₀ hr (by linear_combination h),
     fun h => by linear_combination r * h⟩
 
-/-- Point-cycle incidence covariance between `cycleConjCoeffs` and `cycleFracAct`: when `σ² = 1`,
-`s₁² = 1`, `s² = 1`, `cycleDet σ s₁ c₁ ≠ 0`, and
-`cliffNormSq (cycleFracDenom σ (-σ * s * s₁) c₁ p) ≠ 0`, `p` lies on `c` iff
-`cycleFracAct σ (-σ * s * s₁) c₁ p` lies on `cycleConjCoeffs σ s₁ s c₁ c`. -/
+/-- Lemma 4.4(3): point-cycle incidence covariance between
+`cycleConjCoeffs` and `cycleFracAct` (`σ² = 1`, `s₁² = 1`, `s² = 1`, `cycleDet σ s₁ c₁ ≠ 0`). -/
 theorem cycleQuadric_cycleConjCoeffs_iff {K : Type*} [Field K] {σ s₁ s : K}
     (hσ : σ ^ 2 = 1) (hs₁ : s₁ ^ 2 = 1) (hs : s ^ 2 = 1) {c₁ : CycleCoeffs K}
     (hdet : cycleDet σ s₁ c₁ ≠ 0) (c : CycleCoeffs K) (p : K × K)
@@ -1229,9 +1244,9 @@ theorem cycleQuadric_cycleConjCoeffs_iff {K : Type*} [Field K] {σ s₁ s : K}
     _ ↔ cycleQuadric σ (cycleConjCoeffs σ s₁ s c₁ c) (cycleFracAct σ (-σ * s * s₁) c₁ p) = 0 := by
       rw [isCycleOrthogonal_zeroRadiusCycle_iff_center σ σ hs hσσ, hcent_img]
 
-/-- Reflection in the real axis `v = 0` via `realLineCycle`: conjugating `c` by `realLineCycle K`
-gives `(-σ_c s₁²) • ⟨c.k, c.l, -c.n, c.m⟩` (`s² = 1`), and for `σ ≠ 0`, `s ≠ 0` the point action
-`cycleFracAct σ s (realLineCycle K) (u, v)` is mirror reflection `(u, -v)`. -/
+/-- Reflection in the real axis `v = 0` (Remark 4.3): conjugating `c` by
+`realLineCycle K` gives `(-σ_c s₁²) • ⟨c.k, c.l, -c.n, c.m⟩` (`s² = 1`), and point action
+`cycleFracAct σ s (realLineCycle K) (u, v)` is `(u, -v)` (`σ ≠ 0`, `s ≠ 0`). -/
 theorem realLineCycle_reflection {K : Type*} [Field K] (σ_c : K) {σ s₁ s : K}
     (hσ : σ ≠ 0) (hs : s ^ 2 = 1) (c : CycleCoeffs K) (u v : K) :
     cycleConjCoeffs σ_c s₁ s (realLineCycle K) c =
@@ -1265,11 +1280,10 @@ theorem cycleQuadric_cycleFracAct_master_identity {K : Type*} [Field K] (σ σ_c
   simp only [ghostCycle_k, ghostCycle_l, ghostCycle_n, ghostCycle_m]
   field_simp [hD_ne]; simp only [hD_def]; ring
 
-/-- Repaired inversion-from-orthogonality theorem: for every field `K` and all `σ, σ_c : K`,
-if `IsCycleOrthogonal σ_c 1 c c'`, then for every point `p` on `c'` with nonzero inversion
-denominator `cliffNormSq (cycleFracDenom σ (-σ_c) c p) ≠ 0`, its image
-`cycleFracAct σ (-σ_c) c p` also lies on `c'`; conversely, if `p` lies on `c'` outside
-`ghostCycle σ σ_c c` and its image lies on `c'`, then `IsCycleOrthogonal σ_c 1 c c'`. -/
+/-- Proposition 4.3 (Eq. (4.9),
+Definition 4.2(1)): repaired inversion-from-orthogonality with `s = -σ_c`; if
+`IsCycleOrthogonal σ_c 1 c c'`, then `c'` is preserved by `cycleFracAct σ (-σ_c) c` away from the
+singularity, and conversely if a point of `c'` outside `ghostCycle` has its image on `c'`. -/
 theorem isCycleOrthogonal_inversion_invariance {K : Type*} [Field K] (σ σ_c : K)
     (c c' : CycleCoeffs K) :
     (IsCycleOrthogonal σ_c 1 c c' →
@@ -1325,9 +1339,9 @@ theorem errata_prop4_14_counterexample :
     by rw [cycleQuadric_def, cycleFracAct_fst, cycleFracAct_snd]; norm_num,
     by rw [cycleQuadric_def, cycleFracAct_fst, cycleFracAct_snd]; norm_num⟩
 
-/-- Equivalence of reflection in a cycle (`z ↦ c' R (c' z c') R c'` when
-`cycleConjCoeffs σ_c s s c' (realLineCycle K) = r • c`) and direct cycle conjugation
-`cycleConjCoeffs σ_c s s c z` up to scalar `r ^ 2`. -/
+/-- Proposition 4.4 (Definition 4.2(2)): reflection of a zero-radius cycle in a
+cycle (`c' R (c' z c') R c'` when `cycleConjCoeffs σ_c s s c' (realLineCycle K) = r • c`) equals
+`cycleConjCoeffs σ_c s s c z` up to `r ^ 2`. -/
 theorem reflection_eq_cycleConjCoeffs_of_realLine {K : Type*} [Field K] (σ_c : K) {s : K}
     (hs : s ^ 2 = 1) {c' c : CycleCoeffs K} {r : K}
     (hc' : cycleConjCoeffs σ_c s s c' (realLineCycle K) = r • c) (z : CycleCoeffs K) :
@@ -1345,22 +1359,19 @@ theorem reflection_eq_cycleConjCoeffs_of_realLine {K : Type*} [Field K] (σ_c : 
     simp only [Matrix.mul_assoc]
   rw [hassoc, hmat, smul_mul_assoc, mul_smul_comm, smul_mul_assoc, smul_smul, ← sq]
 
-/-- Square-root conjugating cycle `c_pm = (k, l, n + sign * √(-σ_c det_{σ_c}(c)), m)` sending `c`
-to `realLineCycle ℝ` and `realLineCycle ℝ` to `c` (with repaired radicand
-`-σ_c * cycleDet σ_c 1 c`). -/
+/-- Conjugating cycle `c_pm = (k, l, n + sign * √(-σ_c det_{σ_c}(c)), m)`
+(Lemma 4.5) with repaired radicand `-σ_c * cycleDet σ_c 1 c`. -/
 noncomputable def realLineConjCycle (σ_c sign : ℝ) (c : CycleCoeffs ℝ) : CycleCoeffs ℝ :=
   ⟨c.k, c.l, c.n + sign * Real.sqrt (-σ_c * cycleDet σ_c 1 c), c.m⟩
 
 theorem realLineConjCycle_def (σ_c sign : ℝ) (c : CycleCoeffs ℝ) :
     realLineConjCycle σ_c sign c =
-      ⟨c.k, c.l, c.n + sign * Real.sqrt (-σ_c * cycleDet σ_c 1 c), c.m⟩ := rfl
+      ⟨c.k, c.l, c.n + sign * Real.sqrt (-σ_c * cycleDet σ_c 1 c), c.m⟩ := by rfl
 
-/-- Characterization of the cycle `realLineConjCycle σ_c sign c` conjugating `c` and the real line
-(repaired radicand `-σ_c * cycleDet σ_c 1 c` for `σ_c ∈ {-1, 1}`):
-1. `cycleConjCoeffs σ_c s s c_tilde c` is a scalar multiple of `realLineCycle ℝ` and
-   `cycleConjCoeffs σ_c s s c_tilde (realLineCycle ℝ)` is a scalar multiple of `c`;
-2. `c_tilde` and `c` have identical real-axis roots;
-3. when `c.k ≠ 0`, `c` passes through `cycleCenter σ_c c_tilde`. -/
+/-- Lemma 4.5: `realLineConjCycle σ_c sign c` conjugates `c`
+and `realLineCycle ℝ` (repaired radicand `-σ_c * cycleDet σ_c 1 c` for `σ_c ∈ {-1, 1}`), shares
+real roots (Lemma 4.5(1)), and when `c.k ≠ 0`, `c` passes through
+`cycleCenter σ_c c_tilde` (Lemma 4.5(2)). -/
 theorem realLineConjCycle_properties {σ_c s sign : ℝ}
     (hσ : σ_c ^ 2 = 1) (hs : s ^ 2 = 1) (hsign : sign ^ 2 = 1)
     (c : CycleCoeffs ℝ) (hd : 0 ≤ -σ_c * cycleDet σ_c 1 c) :
@@ -1380,8 +1391,9 @@ theorem realLineConjCycle_properties {σ_c s sign : ℝ}
       rw [add_sub_cancel_left, mul_pow, hsign, one_mul, hrt_sq, cycleDet_def]; ring
     rcases sq_eq_one_iff.mp hσ with rfl | rfl <;>
       [linear_combination hdiff; linear_combination -hdiff]
-  have hck : c_tilde.k = c.k := rfl; have hcl : c_tilde.l = c.l := rfl
-  have hcm : c_tilde.m = c.m := rfl
+  have hck : c_tilde.k = c.k := by rfl
+  have hcl : c_tilde.l = c.l := by rfl
+  have hcm : c_tilde.m = c.m := by rfl
   refine ⟨?_, ?_, fun u => by simp [cycleQuadric_def, hck, hcl, hcm], fun hk => ?_⟩
   · rcases sq_eq_one_iff.mp hs with rfl | rfl <;>
       (ext <;> simp only [cycleConjCoeffs_k, cycleConjCoeffs_l, cycleConjCoeffs_n,
@@ -1416,18 +1428,17 @@ theorem errata_lemma4_16_counterexample :
                    simp [hdet1] at hk hn⟩
 
 /-- Yaglom's parabolic inversion of the second kind `(u, v) ↦ (u, 2(k(u - l)² + m) - v)` with
-respect to the parabola `v = k(u - l)² + m`. -/
+respect to `v = k(u - l)² + m` (Eq. (4.10)). -/
 def yaglomInversion2nd {R : Type*} [CommRing R] (k l m : R) (p : R × R) : R × R :=
   (p.1, 2 * (k * (p.1 - l) ^ 2 + m) - p.2)
 
 theorem yaglomInversion2nd_def {R : Type*} [CommRing R] (k l m : R) (p : R × R) :
-    yaglomInversion2nd k l m p = (p.1, 2 * (k * (p.1 - l) ^ 2 + m) - p.2) := rfl
+    yaglomInversion2nd k l m p = (p.1, 2 * (k * (p.1 - l) ^ 2 + m) - p.2) := by rfl
 
-/-- Repaired decomposition of Yaglom's parabolic inversion of the second kind into three parabolic
-cycle inversions (`σ = 0, s = 1`): reflection `(u, v) ↦ (u, -v)` in the real line, followed by
-inversion in `P₂ = ⟨1, l, 0, l² + m/k⟩` (`(u - l)² + m/k = 0`), followed by inversion in
-`P₁ = ⟨1, l, 2 m, l² + m/k⟩` (`(u - l)² - 4 m v + m/k = 0`), valid whenever `k ≠ 0`, `m ≠ 0`, and
-`u ≠ l`. -/
+/-- Proposition 4.5 (Eq. (4.10)): repaired
+decomposition of Yaglom's inversion of the second kind into reflection in the real line,
+inversion in `P₂ = ⟨1, l, 0, l² + m/k⟩`, and inversion in `P₁ = ⟨1, l, 2 m, l² + m/k⟩` (`k ≠ 0`,
+`m ≠ 0`, `u ≠ l`). -/
 theorem yaglomInversion2nd_eq_comp_three {K : Type*} [Field K] {k l m : K}
     (hk : k ≠ 0) (hm : m ≠ 0) {p : K × K} (hul : p.1 ≠ l) :
     let P₁ : CycleCoeffs K := ⟨1, l, 2 * m, l ^ 2 + m / k⟩
@@ -1448,7 +1459,7 @@ theorem yaglomInversion2nd_eq_comp_three {K : Type*} [Field K] {k l m : K}
        simpa using pow_ne_zero 2 (neg_ne_zero.mpr (div_ne_zero (div_ne_zero hm hk) hsub)),
     by ext <;> [rw [cycleFracAct_fst, hp2_fst, hp2_snd];
          rw [cycleFracAct_snd, hp2_fst, hp2_snd]] <;>
-         (dsimp [P₁, yaglomInversion2nd_def]; field_simp [hsub, hk, hm]; ring)⟩
+         (dsimp [P₁]; rw [yaglomInversion2nd_def]; field_simp [hsub, hk, hm]; ring)⟩
 
 /-- Counterexample witness for the constant term `-m/k` vs `l² + m/k` in the decomposition of
 Yaglom's parabolic inversion of the second kind: at `k = 1, l = 0, m = 1` and `p = (2, 0)`,

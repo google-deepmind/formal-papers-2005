@@ -15,16 +15,16 @@ public import Papers.arxiv_math_0512416.InfinitesimalCycles
 /-!
 # Cayley Transforms of Cycles and Infinitesimal-Radius Covariance
 
-This module formalizes §8.3 (lines 3743–3845: Lemma 8.7, Corollary 8.8, and Lemma 8.9) of
-Vladimir V. Kisil's *Erlangen Program at Large-1: Geometry of Invariants* (`arXiv:math/0512416`)
-under standard Lean axioms:
+This module formalizes §8.3 (`parabolic1.tex:4406–4492`: Lemma 8.5, Corollary 8.1, and
+Lemma 8.6) of Vladimir V. Kisil's *Erlangen Program at Large--1: Geometry of Invariants*
+(`arXiv:math/0512416`) under standard Lean axioms:
 
-1. **Cayley transforms on cycles (Lemma 8.7)**:
+1. **Cayley transforms on cycles (Lemma 8.5)**:
    `unitBoundaryCycle`, `cayleyCycleHat`, `cayleyCycle`, `cayleyCycle_properties` (double-reflection
    factorization and point-cycle covariance for `σ² = 1`), `parabCayleyCycle`,
    `parabCayleyCycleLinearEquiv`, and `parabCayleyCycle_properties` (exact quadric covariance and
    non-preservation of zero-`p`-determinant cycles).
-2. **`A`- and `K`-orbit parabolic Cayley geometry (Corollary 8.8)**:
+2. **`A`- and `K`-orbit parabolic Cayley geometry (Corollary 8.1)**:
    `aOrbitLineCycle`, `parabCayley_aOrbits_properties`, and `parabCayley_kOrbits_focalLength`.
 3. **Exact algebraic covariance identities**:
    `cycleDet_parabCayleyCycle` and `cycleConjCoeffs_parabCayleyCycle_n_sub`, showing that the
@@ -35,7 +35,7 @@ under standard Lean axioms:
    an infinitesimal-radius cycle (`IsBigOEps 2` determinant, exact order `Θ(ε²)` whenever
    `1 + σ_c * u₀ ^ 2 - v₀ ≠ 0`) whose `σ_r`-focus stays within `O(ε²)` of
    `parabCayleyAct σ_c (u₀, v₀)`.
-5. **Focal orthogonality covariance for infinitesimal cycles (Lemma 8.9) and non-infinitesimal
+5. **Focal orthogonality covariance for infinitesimal cycles (Lemma 8.6) and non-infinitesimal
    counterexamples**:
    `infCycle_parabCayleyCycle_fOrthogonal_iff` proves that both normalized focal-orthogonality
    residuals (`2 * v₀ / ε²` scaling and division by `c.n`) are preserved up to `O(ε²)` by
@@ -45,25 +45,25 @@ under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-math_0512416».unitBoundaryCycle`, `Papers.«arxiv-math_0512416».cayleyCycleHat`,
-  `Papers.«arxiv-math_0512416».cayleyCycle`, `Papers.«arxiv-math_0512416».cayleyCycle_properties`,
-  `Papers.«arxiv-math_0512416».parabCayleyCycle`,
-  `Papers.«arxiv-math_0512416».parabCayleyCycleLinearEquiv`,
-  `Papers.«arxiv-math_0512416».parabCayleyCycle_properties`.
-- `Papers.«arxiv-math_0512416».aOrbitLineCycle`,
-  `Papers.«arxiv-math_0512416».parabCayley_aOrbits_properties`,
-  `Papers.«arxiv-math_0512416».parabCayley_kOrbits_focalLength`.
-- `Papers.«arxiv-math_0512416».cycleDet_parabCayleyCycle`,
-  `Papers.«arxiv-math_0512416».cycleConjCoeffs_parabCayleyCycle_n_sub`,
-  `Papers.«arxiv-math_0512416».parabCayleyCycle_cycleToHyperreal`.
-- `Papers.«arxiv-math_0512416».infCycle_parabCayleyCycle_properties`,
-  `Papers.«arxiv-math_0512416».infCycle_parabCayleyCycle_fOrthogonal_iff`,
-  `Papers.«arxiv-math_0512416».parabCayleyCycle_generic_not_preserve_fOrthogonal`.
+- `Papers.arxiv_math_0512416.unitBoundaryCycle`, `Papers.arxiv_math_0512416.cayleyCycleHat`,
+  `Papers.arxiv_math_0512416.cayleyCycle`, `Papers.arxiv_math_0512416.cayleyCycle_properties`,
+  `Papers.arxiv_math_0512416.parabCayleyCycle`,
+  `Papers.arxiv_math_0512416.parabCayleyCycleLinearEquiv`,
+  `Papers.arxiv_math_0512416.parabCayleyCycle_properties`.
+- `Papers.arxiv_math_0512416.aOrbitLineCycle`,
+  `Papers.arxiv_math_0512416.parabCayley_aOrbits_properties`,
+  `Papers.arxiv_math_0512416.parabCayley_kOrbits_focalLength`.
+- `Papers.arxiv_math_0512416.cycleDet_parabCayleyCycle`,
+  `Papers.arxiv_math_0512416.cycleConjCoeffs_parabCayleyCycle_n_sub`,
+  `Papers.arxiv_math_0512416.parabCayleyCycle_cycleToHyperreal`.
+- `Papers.arxiv_math_0512416.infCycle_parabCayleyCycle_properties`,
+  `Papers.arxiv_math_0512416.infCycle_parabCayleyCycle_fOrthogonal_iff`,
+  `Papers.arxiv_math_0512416.parabCayleyCycle_generic_not_preserve_fOrthogonal`.
 
 ## Source correspondence
 
-- `sigma10-076.tex`, §8.3 (lines 3743–3845: Lemma 8.7,
-  Corollary 8.8, and Lemma 8.9).
+- `parabolic1.tex`, §8.3 (Section 8.3, lines 4406–4492: Lemma 8.5,
+  Corollary 8.1, and Lemma 8.6).
 
 ## Formalization notes
 
@@ -75,7 +75,7 @@ public section
 
 namespace Papers.arxiv_math_0512416
 
-/-! ### 1. Cayley Transform Extensions on Cycles (§8.3, Lemma 8.7 & Corollary 8.8) -/
+/-! ### 1. Cayley Transform Extensions on Cycles (§8.3, Lemma 8.5 & Corollary 8.1) -/
 
 section CayleyCycleExtensions
 
@@ -87,13 +87,15 @@ theorem unitBoundaryCycle_def (σ : ℝ) : unitBoundaryCycle σ = ⟨1, 0, 0, σ
 def cayleyCycleHat (σ sign : ℝ) : CycleCoeffs ℝ := ⟨1, 0, sign, σ⟩
 theorem cayleyCycleHat_def (σ sign : ℝ) : cayleyCycleHat σ sign = ⟨1, 0, sign, σ⟩ := by rfl
 
-/-- Linear extension of the elliptic/hyperbolic Cayley transform (`σ² = 1`) to `CycleCoeffs R`. -/
+/-- Linear extension of the elliptic/hyperbolic Cayley transform (`σ² = 1`) to
+`CycleCoeffs R` (Lemma 8.5(e,h), `parabolic1.tex:4411`). -/
 def cayleyCycle {R : Type*} [CommRing R] (σ : R) (c : CycleCoeffs R) : CycleCoeffs R :=
   ⟨c.k - 2 * σ * c.n - σ * c.m, 2 * c.l, σ * c.k + c.m, c.m - σ * c.k - 2 * c.n⟩
 theorem cayleyCycle_def {R : Type*} [CommRing R] (σ : R) (c : CycleCoeffs R) : cayleyCycle σ c =
     ⟨c.k - 2 * σ * c.n - σ * c.m, 2 * c.l, σ * c.k + c.m, c.m - σ * c.k - 2 * c.n⟩ := by rfl
 
-/-- Double-reflection factorization and exact point-cycle covariance for `cayleyCycle`. -/
+/-- Double-reflection factorization and exact point-cycle covariance for `cayleyCycle`
+(Lemma 8.5(e,h), `parabolic1.tex:4411`). -/
 theorem cayleyCycle_properties {σ : ℝ} (hσ : σ ^ 2 = 1) (c : CycleCoeffs ℝ) (p : ℝ × ℝ) :
     fscMatrix σ 1 (cayleyCycleHat σ (-1)) * fscMatrix σ 1 (unitBoundaryCycle σ) =
       σ • cayleyMat σ ∧ cycleDet σ 1 (unitBoundaryCycle σ) = -σ ∧
@@ -129,7 +131,8 @@ theorem errata_lemma8_7eh_elliptic_zero_det {sign : ℝ} (hsign : sign ^ 2 = 1) 
     simp [fscMatrix_def, c_pr, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul]) <;>
     linear_combination -hsign
 
-/-- Linear extension `(k, l, n, m) ↦ (k - 2 σ_c n, l, n, m - 2 n)` of `P_{σ_c}` to cycles. -/
+/-- Linear extension `(k, l, n, m) ↦ (k - 2 σ_c n, l, n, m - 2 n)` of `P_{σ_c}` to cycles
+(Lemma 8.5(p), `parabolic1.tex:4424`). -/
 def parabCayleyCycle {R : Type*} [CommRing R] (σ_c : R) (c : CycleCoeffs R) : CycleCoeffs R :=
   ⟨c.k - 2 * σ_c * c.n, c.l, c.n, c.m - 2 * c.n⟩
 theorem parabCayleyCycle_def {R : Type*} [CommRing R] (σ_c : R) (c : CycleCoeffs R) :
@@ -145,7 +148,8 @@ def parabCayleyCycleLinearEquiv {R : Type*} [CommRing R] (σ_c : R) :
   map_add' c d := by ext <;> simp [parabCayleyCycle_def] <;> ring
   map_smul' r c := by ext <;> simp [parabCayleyCycle_def] <;> ring
 
-/-- Exact quadric covariance and non-preservation of zero-`p`-determinant cycles. -/
+/-- Exact quadric covariance and non-preservation of zero-`p`-determinant cycles (Lemma 8.5(p),
+`parabolic1.tex:4424`). -/
 theorem parabCayleyCycle_properties (σ_c : ℝ) (c : CycleCoeffs ℝ) (p : ℝ × ℝ) :
     cycleQuadric 0 (parabCayleyCycle σ_c c) (parabCayleyAct σ_c p) = cycleQuadric 0 c p ∧
     cycleDet 0 1 (zeroRadiusCycle (0 : ℝ) (0, 1)) = 0 ∧
@@ -167,7 +171,8 @@ theorem errata_lemma8_7p_counterexample :
 def aOrbitLineCycle (s : ℝ) : CycleCoeffs ℝ := ⟨0, s, -1, 0⟩
 theorem aOrbitLineCycle_def (s : ℝ) : aOrbitLineCycle s = ⟨0, s, -1, 0⟩ := by rfl
 
-/-- `A`-orbit parabola geometry under `P_e` (`σ_c = -1`) and `P_h` (`σ_c = 1`). -/
+/-- `A`-orbit parabola geometry under `P_e` (`σ_c = -1`) and `P_h` (`σ_c = 1`) (Corollary 8.1(1),
+`parabolic1.tex:4462`). -/
 theorem parabCayley_aOrbits_properties {σ_c : ℝ} (hσc : σ_c ^ 2 = 1) (s : ℝ) :
     let c' := parabCayleyCycle σ_c (aOrbitLineCycle s)
     cycleQuadric 0 c' (0, -1) = 0 ∧ |focalLength c'| = 1 / 4 ∧ |2 * focalLength c'| = 1 / 2 ∧
@@ -189,7 +194,8 @@ theorem parabCayley_aOrbits_properties {σ_c : ℝ} (hσc : σ_c ^ 2 = 1) (s : �
 private lemma kOrbitCycle_eq_tuple (σ t : ℝ) : kOrbitCycle σ t = ⟨1, 0, (t⁻¹ - σ * t) / 2, 1⟩ :=
   rfl
 
-/-- `K`-orbit parabola focal-length bounds under `P_e` (`σ_c = -1`) and `P_h` (`σ_c = 1`). -/
+/-- `K`-orbit parabola focal-length bounds under `P_e` (`σ_c = -1`) and `P_h` (`σ_c = 1`)
+(Corollary 8.1(2), `parabolic1.tex:4468`). -/
 theorem parabCayley_kOrbits_focalLength {t : ℝ} (ht : 0 < t) :
     let c_e := parabCayleyCycle (-1) (kOrbitCycle 0 t)
     let c_h := parabCayleyCycle 1 (kOrbitCycle 0 t)
@@ -230,7 +236,7 @@ theorem errata_cor8_8_1_counterexample :
 
 end CayleyCycleExtensions
 
-/-! ### 2. Infinitesimal-Radius Cycles under the Parabolic Cayley Transform (§8.3, Lemma 8.9) -/
+/-! ### 2. Infinitesimal-Radius Cycles under the Parabolic Cayley Transform (§8.3, Lemma 8.6) -/
 
 open scoped Hyperreal
 
@@ -383,11 +389,11 @@ theorem infCycle_parabCayleyCycle_properties (σ_c σ_r u₀ : ℝ) {v₀ : ℝ}
     exact htop.div_of_abs_ge (by norm_num) hk'_ge
 
 /-- Focal-orthogonality covariance of infinitesimal-radius cycles under the parabolic Cayley
-transform: both the `(2 v₀ / ε²)`-rescaled and `/ c.n`-rescaled focal-orthogonality residuals agree
-between `(c, c_tilde)` and `(parabCayleyCycle σ_c c, parabCayleyCycle σ_c c_tilde)` up to
-`O(ε²)`, so focal orthogonality at infinitesimal scale is equivalent before and after
-`parabCayleyCycle` and holds iff the transformed cycle passes through
-`parabCayleyAct σ_c (u₀, v₀)`. -/
+transform (Lemma 8.6, `parabolic1.tex:4486`): both the `(2 v₀ / ε²)`-rescaled and
+`/ c.n`-rescaled focal-orthogonality residuals agree between `(c, c_tilde)` and
+`(parabCayleyCycle σ_c c, parabCayleyCycle σ_c c_tilde)` up to `O(ε²)`, so focal orthogonality at
+infinitesimal scale is equivalent before and after `parabCayleyCycle` and holds iff the transformed
+cycle passes through `parabCayleyAct σ_c (u₀, v₀)`. -/
 theorem infCycle_parabCayleyCycle_fOrthogonal_iff (σ_c σ_r u₀ : ℝ) {v₀ : ℝ} (hv₀ : 0 < v₀)
     (d : CycleCoeffs ℝ) :
     let c := infCycle σ_c σ_r (u₀, v₀)
@@ -528,12 +534,10 @@ theorem parabCayleyCycle_generic_not_preserve_fOrthogonal :
        (cycleConjCoeffs (0 : ℝ) 1 1
          (parabCayleyCycle (0 : ℝ) c₁) (parabCayleyCycle (0 : ℝ) c₂_par)).n ≠ 0) := by
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩
-  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq]; norm_num
-  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq, parabCayleyCycle_def]
-    norm_num
-  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq]; norm_num
-  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, cycleInnerRe_eq, parabCayleyCycle_def]
-    norm_num
+  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def]; norm_num
+  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, parabCayleyCycle_def]; norm_num
+  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def]; norm_num
+  · simp [isFocalOrthogonal_def, isSelfAdjointCycle_def, parabCayleyCycle_def]; norm_num
   · simp
   · simp [parabCayleyCycle_def]
 
